@@ -1,10 +1,15 @@
-# Extreme-G 2: decompilation and PC port
+# SkylineDrop: a decompilation and native port of Extreme-G 2 (N64)
 
-![functions decompiled: 90.5%](docs/badges/functions.svg) ![code decompiled: 68.8%](docs/badges/code.svg) ![PC port: in development](docs/badges/port.svg) ![first release: Windows + Linux](docs/badges/platform.svg)
+<!-- badges:start -->
+![functions decompiled: 90.5%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/functions.svg) ![code decompiled: 68.8%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/code.svg) ![release: v1.0.0](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/port.svg) ![platforms: Windows | Linux | Steam Deck](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/platform.svg)
+<!-- badges:end -->
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://discord.gg/c2M47Qxufb"><img alt="Join us on Discord" src="https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/discord.svg" height="48"></a>
 
-**Extreme-G 2 runs natively on PC.** Not an emulator: the 1998 Nintendo 64 racer, rebuilt from its own code.
+**SkylineDrop is a byte-matching decompilation of the Nintendo 64 game Extreme-G 2, and a native port built from
+it for Windows, Linux and Steam Deck.** Not an emulator, and not the 1999 PC version: the 1998 Nintendo 64
+racer, rebuilt from its own code. You supply your own ROM.
 
 Function by function, the game's machine code has been turned back into C that compiles to the **exact
 original bytes**, nearly 1,000 functions so far. That code now runs as a real PC program, and it plays just like
@@ -17,42 +22,62 @@ there too.
 > music, and no Nintendo SDK files. The port reads everything from your own copy of the game when it starts.
 
 > [!NOTE]
-> **No release yet.** The whole game is playable on **64-bit Windows and native Linux**, and both builds are in
-> testing now. The first release brings both on the same day, Steam Deck included. See [Platforms](#platforms).
+> **Version 1.0.0 is out** for **64-bit Windows, native Linux and the Steam Deck**. Download it from the
+> Releases page, or install it with RecompLauncher (see Getting started below).
 
 ## Features
 
 The whole game, from boot to the results screen: single races, practice, the championship, and split-screen
 races and battle arenas for up to four players, with music, sound and saves.
 
-| | Original (N64) | PC port |
+| | Original (N64) | SkylineDrop |
 | --- | --- | --- |
 | **Internal resolution** | 240p | Up to 4K, or your window size |
-| **Widescreen** | 4:3 | 16:9, 21:9, any window shape: a wider view, never stretched, split screen included, with a "Fit HUD to screen" option (or keep it in the 4:3 middle, as on the N64) |
+| **Widescreen** | 4:3 | 16:9, 21:9, any window shape: a wider view, never stretched, split screen included |
+| **HUD** | 4:3, always on | **Fit HUD to Screen** moves it out to the screen's edges (or keep it in the 4:3 middle, as on the N64). **Hide "Wrong Way"** drops the flashing WRONG WAY sign, and **Hide Race HUD** hides the whole HUD |
 | **Frame rate** | 30 fps | Uncapped (up to 1,000 fps): bikes, camera, reflections and light trails all move smoothly in between, while the race itself keeps the N64's pace, so it plays the same |
 | **Draw distance** | Fixed | Up to 5x, or no pop-in at all |
+| **Detail** | Simpler models further away, and in split screen even up close | **Disable LOD**: bikes and track objects at full detail at any distance |
+| **Race camera** | The N64's camera on a spring behind your bike | The N64's, or the **SkylineDrop** camera: the same smooth follow, but it doesn't hang off to the side or trail far behind when zoomed out, and it zooms out further. Three sliders (**Side Pull**, **Zoomed-Out Follow**, **Track Look-Ahead**) show its values, and moving one makes your own **Custom** camera |
+| **Picture style** | The game on a CRT TV | The original picture, or a darker, deeper one like the game on a CRT: dark and middle tones get deeper while the lights stay bright. **N64 on a CRT** was matched by eye against a real N64 on a CRT; **Night** and **Midnight** go darker, or set your own |
+| **Cheats** | Typed in as a rider name | A Cheats page: nine of the N64's cheat codes as on/off switches with a description each, most working mid-race, plus two of SkylineDrop's own: **Item Refill** (a new item whenever you fire with none) and **Pickup Mix** (every pickup gives power weapons, mines, or anything) |
+| **Unlocks** | Passwords | Open the contest leagues, Duel, the superbikes, the second riders and every track (mirrored too) with a switch, no password to type |
 | **Graphics options** | None | Anti-aliasing, texture filtering, VSync, fullscreen, DirectX 11 or OpenGL |
 | **Shader caching** | Not needed (fixed hardware) | Zero shader stutter: every shader the game uses ships in a list and is built once at first start (a second or two, with a progress bar), then kept on disk. Nothing compiles mid-race, and after an update only the changed ones are rebuilt |
 | **Controls** | N64 controller | Any gamepad (Xbox, PlayStation, Switch and more) or keyboard, fully remappable. N64 controllers too (the Switch Online one included), with their buttons shown by their own names. Give any device to any player: pick it from a list, or choose Assign and press a button on it, which tells two identical pads apart |
 | **Rumble** | Rumble Pak, swapped with your saves | Rumble and saves at the same time, adjustable strength |
-| **Enhanced music** | The N64 soundtrack | The N64 soundtrack, or, if you own the 1999 PC version of Extreme-G 2 (it is sold on Steam), its CD soundtrack, played from your own install. The Extreme-G, XG3 and XGRA soundtracks that come with it can play too, and **Jukebox** shuffles all four: a different track every race, none repeated until every one has had its turn, with a Skip button. Each track loops with a short crossfade, as the N64's tunes loop |
+| **Enhanced music** | The N64 soundtrack | The N64 soundtrack, or, if you own the 1999 PC version of Extreme-G 2 (it is sold on Steam), its CD soundtrack, played from your own install. The Extreme-G, XG3 and XGRA soundtracks that come with it can play too, and **Jukebox** shuffles all four: a different track every race, none repeated until every one has had its turn. Previous track, next track and pause work while you race, on keys or controller buttons of your choice, and **Show Track Name** pops up the name of each new track. Each track loops with a short crossfade, as the N64's tunes loop |
+| **Sound** | Set in the game's options screen | The game's own **Sound Effects**, **Music** and **Speech** volume in the options menu too, saved with the game's options. Experimental: **PC Version Sound Effects** plays the PC version's sound effects, read from your own install |
 | **Saves** | Controller Pak | Emulated Controller Pak (`.mpk`, as emulators use): import and export, DexDrive files too, automatic backups |
 
+Five of the N64's cheats that only change the look (**Hide Race HUD**, **Overhead Camera**, **Rolling Camera**,
+**Blocky Textures** and **Grid Look**) are plain options, so records and progress still save with them on. With a
+real cheat on, records aren't saved, as on the N64, unless you choose **Save Progress with Cheats On**.
+
 **True to the cartridge.** The picture is checked against the real console, not emulators, and what differs gets
-fixed: fog, transparency, effects and text look the way they did on a TV in 1998, only sharper.
+fixed: fog, transparency, effects and text look the way they did on a TV in 1998, only sharper. Everything that
+changes the game from the N64 sits on the Advanced page, and each one is off until you turn it on.
 
 > [!TIP]
 > **Options menu: Esc or F1 on the keyboard, or the View (Back) button on a gamepad.**
 > Every setting above is in there, and it opens at any time, in the menus or mid-race. It works fully with a
-> controller.
+> controller: the left stick moves through it, the right stick scrolls, and LB / RB change page.
 
 ## Getting started
 
-There is no download yet: the first release is coming (see [Platforms](#platforms)). When it's out, you
-download it from the [Releases page](https://github.com/jrnelluc/xg2-decomp/releases), unzip it anywhere and
-start the game. The first time, it asks for your ROM: it lists the ones it finds on your computer (pick one
-with the mouse or a controller) and keeps a copy, so you only do this once.
-[RecompLauncher](https://recomplauncher.com) support is ready too, to install and update the game for you.
+**With [RecompLauncher](https://recomplauncher.com)** (Windows and Linux): install SkylineDrop from its
+catalog, point it at your ROM once, and press Play. It keeps the game up to date for you.
+
+**Or by hand,** from the [latest release](https://github.com/jrnelluc/xg2-decomp/releases/latest):
+
+- **Windows:** download the `Windows-x64.zip`, unzip it anywhere and start `xg2.exe`.
+- **Linux:** download the `Linux-x64.AppImage`, make it executable (right-click > Properties, or
+  `chmod +x`) and start it. A `.tar.xz` of the same files is there too.
+- **Steam Deck:** in Desktop Mode, download the AppImage as on Linux, then add it to Steam (Games > Add a
+  Non-Steam Game to My Library) and start it from Game Mode, so Steam hands the controls over as a gamepad.
+
+The first time, the game asks for your ROM: it lists the ones it finds on your computer (pick one with the
+mouse or a controller) and keeps a copy, so you only do this once.
 
 **You'll need:** a graphics card with DirectX 11 or OpenGL 3.0 (almost any from 2010 on) and your own copy of
 the game.
@@ -75,15 +100,13 @@ the game.
 
 | Platform | Status |
 | --- | --- |
-| Windows 10 / 11 (64-bit) | First release |
-| Linux, native | First release |
-| Steam Deck | First release: the native Linux build, or the Windows build through Proton |
+| Windows 10 / 11 (64-bit) | Released (1.0.0) |
+| Linux, native | Released (1.0.0): any 64-bit Linux from 2022 on (glibc 2.35) |
+| Steam Deck | Released (1.0.0): the native Linux build, tested on a real Deck, or the Windows build through Proton |
 | macOS | Planned later |
 
-**Where it stands:** the whole game plays today as a 64-bit Windows build and as a native Linux build, and the
-two play the same game: the same recorded races give the same result on both, value for value. What is left
-before the first release is testing, on Windows, on Linux and on a real Steam Deck, so that all three get it on
-the same day.
+The Windows and Linux builds play the same game: the same recorded races give the same result on both, value
+for value.
 
 It started as a 32-bit Windows build: the N64 uses 4-byte pointers, and so does a 32-bit build, so the game's
 own code could run largely unchanged, which got the whole game playable much sooner. The 64-bit builds keep the
@@ -110,8 +133,8 @@ If anything else feels faster or slower than on your N64, please
 
 ## Good to know
 
-No confirmed bugs are open right now. Two things that come from the graphics driver or Windows rather than
-the game:
+No confirmed bugs are open right now. Three things that come from the graphics driver, Windows or Steam rather
+than the game:
 
 - **OpenGL fullscreen:** on some graphics drivers (NVIDIA included), the screens flicker for a moment when the
   game goes fullscreen with the OpenGL renderer, because the driver takes over the display. DirectX 11 (the
@@ -119,6 +142,10 @@ the game:
   Swapchain" in the NVIDIA Control Panel also avoids it.
 - **Two monitors with different refresh rates:** a window on the faster one can be held to the main monitor's
   rate. Fullscreen gets the full rate.
+- **Steam Controller and Steam Deck:** started outside Steam while Steam is running (on the Deck: from Desktop
+  Mode), Steam keeps the controls on its desktop layout (mouse and keyboard), so presses can go missing, arrive
+  twice or act as clicks. Add the game to Steam (Games > Add a Non-Steam Game to My Library) and start it from
+  there, in Game Mode on the Deck: Steam then hands the controls over as a gamepad. Or quit Steam first.
 
 Found something? See [Reporting bugs and feedback](#reporting-bugs-and-feedback).
 
@@ -137,22 +164,24 @@ Found something? See [Reporting bugs and feedback](#reporting-bugs-and-feedback)
 - **Ghost sharing** and **online leaderboards** for time trials
 - **macOS** and other ROM versions (PAL, Japan)
 
+<!-- progress:start -->
 ## Decompilation progress
 
 | | Functions matched | Code matched (by size) |
 | --- | --- | --- |
-| **Whole game** | ![90.5%: 950 / 1,050](docs/progress/game_functions.svg) | ![68.8%: 570 / 829 KB](docs/progress/game_code.svg) |
-| Main code | ![91.2%: 300 / 329](docs/progress/code_main_functions.svg) | ![74.1%: 117 / 159 KB](docs/progress/code_main_code.svg) |
-| Overlay 0 | ![91.9%: 147 / 160](docs/progress/overlay_0_functions.svg) | ![67.9%: 74 / 110 KB](docs/progress/overlay_0_code.svg) |
-| Overlay 1 (front end) | ![94.2%: 195 / 207](docs/progress/overlay_1_functions.svg) | ![66.8%: 108 / 163 KB](docs/progress/overlay_1_code.svg) |
-| Overlay 2 (races) | ![87.0%: 308 / 354](docs/progress/overlay_2_functions.svg) | ![67.8%: 268 / 396 KB](docs/progress/overlay_2_code.svg) |
+| **Whole game** | ![90.5%: 950 / 1,050](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/game_functions.svg) | ![68.8%: 570 / 829 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/game_code.svg) |
+| Main code | ![91.2%: 300 / 329](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/code_main_functions.svg) | ![74.1%: 117 / 159 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/code_main_code.svg) |
+| Overlay 0 | ![91.9%: 147 / 160](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_0_functions.svg) | ![67.9%: 74 / 110 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_0_code.svg) |
+| Overlay 1 (front end) | ![94.2%: 195 / 207](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_1_functions.svg) | ![66.8%: 108 / 163 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_1_code.svg) |
+| Overlay 2 (races) | ![87.0%: 308 / 354](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_2_functions.svg) | ![67.8%: 268 / 396 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_2_code.svg) |
 
-*Matched* means the C compiles, with the game's original compiler, to exactly the bytes in the cartridge. The functions still to match are mostly the largest ones, so the code-size figure trails the function count. Until a function is matched, the PC port runs a working C draft of it. Libraries (the N64 SDK) are not counted. *Updated 10 December 2026.*
+*Matched* means the C compiles, with the game's original compiler, to exactly the bytes in the cartridge. The functions still to match are mostly the largest ones, so the code-size figure trails the function count. Until a function is matched, the port runs a working C draft of it. Libraries (the N64 SDK) are not counted. *Updated 12 December 2026.*
+<!-- progress:end -->
 
 ## How it works
 
 The decompilation turns the game's machine code back into C, function by function, until the C compiles to
-exactly the original bytes with the game's own compiler. The PC port builds that same C for Windows and Linux on
+exactly the original bytes with the game's own compiler. The port builds that same C for Windows and Linux on
 [libultraship](https://github.com/Kenix3/libultraship) (graphics, sound, input and the options menu). Game data
 never enters the build: at start-up the port reads it from your ROM.
 
@@ -211,14 +240,15 @@ cartridge disagree, we treat it as a bug in the port.
 
 Not yet supported for everyone: the build still needs files that are generated from the ROM on our side and
 are never published (the disassembly of the code not matched yet). A setup step that makes them from your own
-ROM, and a step-by-step guide, are planned after the first release.
+ROM, and a step-by-step guide, are planned next.
 
 ## Reporting bugs and feedback
 
 - **Bugs:** [open a bug report](https://github.com/jrnelluc/xg2-decomp/issues/new/choose). The form asks for
   what happened, where, and the log file from the `logs` folder. A screenshot or short clip helps a lot; a
   comparison with the original cartridge on real hardware is the best reference of all.
-- **Questions, ideas and feedback:** [Discussions](https://github.com/jrnelluc/xg2-decomp/discussions).
+- **Questions, ideas and feedback:** [Discussions](https://github.com/jrnelluc/xg2-decomp/discussions), or chat
+  with players and the developer on the [SkylineDrop Discord](https://discord.gg/c2M47Qxufb).
 - **Helping with the decompilation:** a contributor guide is coming. Until then, say hello in Discussions.
 
 Please don't post, link or ask for ROMs or other game files anywhere in this repository.
