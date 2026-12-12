@@ -1,4 +1,6 @@
-# SkylineDrop: a decompilation and native port of Extreme-G 2 (N64)
+# SkylineDrop
+
+**A decompilation and native port of Extreme-G 2 (N64)**
 
 <!-- badges:start -->
 ![functions decompiled: 90.5%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/functions.svg) ![code decompiled: 68.8%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/code.svg) ![release: v1.0.0](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/port.svg) ![platforms: Windows | Linux | Steam Deck](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/platform.svg)
