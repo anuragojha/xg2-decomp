@@ -30,25 +30,66 @@ there too.
 The whole game, from boot to the results screen: single races, practice, the championship, and split-screen
 races and battle arenas for up to four players, with music, sound and saves.
 
-| | Original (N64) | SkylineDrop |
-| --- | --- | --- |
-| **Internal resolution** | 240p | Up to 4K, or your window size |
-| **Widescreen** | 4:3 | 16:9, 21:9, any window shape: a wider view, never stretched, split screen included |
-| **HUD** | 4:3, always on | **Fit HUD to Screen** moves it out to the screen's edges (or keep it in the 4:3 middle, as on the N64). **Hide "Wrong Way"** drops the flashing WRONG WAY sign, and **Hide Race HUD** hides the whole HUD |
-| **Frame rate** | 30 fps | Uncapped (up to 1,000 fps): bikes, camera, reflections and light trails all move smoothly in between, while the race itself keeps the N64's pace, so it plays the same |
-| **Draw distance** | Fixed | Up to 5x, or no pop-in at all |
-| **Detail** | Simpler models further away, and in split screen even up close | **Disable LOD**: bikes and track objects at full detail at any distance |
-| **Race camera** | The N64's camera on a spring behind your bike | The N64's, or the **SkylineDrop** camera: the same smooth follow, but it doesn't hang off to the side or trail far behind when zoomed out, and it zooms out further. Three sliders (**Side Pull**, **Zoomed-Out Follow**, **Track Look-Ahead**) show its values, and moving one makes your own **Custom** camera |
-| **Picture style** | The game on a CRT TV | The original picture, or a darker, deeper one like the game on a CRT: dark and middle tones get deeper while the lights stay bright. **N64 on a CRT** was matched by eye against a real N64 on a CRT; **Night** and **Midnight** go darker, or set your own |
-| **Cheats** | Typed in as a rider name | A Cheats page: nine of the N64's cheat codes as on/off switches with a description each, most working mid-race, plus two of SkylineDrop's own: **Item Refill** (a new item whenever you fire with none) and **Pickup Mix** (every pickup gives power weapons, mines, or anything) |
-| **Unlocks** | Passwords | Open the contest leagues, Duel, the superbikes, the second riders and every track (mirrored too) with a switch, no password to type |
-| **Graphics options** | None | Anti-aliasing, texture filtering, VSync, fullscreen, DirectX 11 or OpenGL |
-| **Shader caching** | Not needed (fixed hardware) | Zero shader stutter: every shader the game uses ships in a list and is built once at first start (a second or two, with a progress bar), then kept on disk. Nothing compiles mid-race, and after an update only the changed ones are rebuilt |
-| **Controls** | N64 controller | Any gamepad (Xbox, PlayStation, Switch and more) or keyboard, fully remappable. N64 controllers too (the Switch Online one included), with their buttons shown by their own names. Give any device to any player: pick it from a list, or choose Assign and press a button on it, which tells two identical pads apart |
-| **Rumble** | Rumble Pak, swapped with your saves | Rumble and saves at the same time, adjustable strength |
-| **Enhanced music** | The N64 soundtrack | The N64 soundtrack, or, if you own the 1999 PC version of Extreme-G 2 (it is sold on Steam), its CD soundtrack, played from your own install. The Extreme-G, XG3 and XGRA soundtracks that come with it can play too, and **Jukebox** shuffles all four: a different track every race, none repeated until every one has had its turn. Previous track, next track and pause work while you race, on keys or controller buttons of your choice, and **Show Track Name** pops up the name of each new track. Each track loops with a short crossfade, as the N64's tunes loop |
-| **Sound** | Set in the game's options screen | The game's own **Sound Effects**, **Music** and **Speech** volume in the options menu too, saved with the game's options. Experimental: **PC Version Sound Effects** plays the PC version's sound effects, read from your own install |
-| **Saves** | Controller Pak | Emulated Controller Pak (`.mpk`, as emulators use): import and export, DexDrive files too, automatic backups |
+What the N64 had is in brackets after each one.
+
+### Picture
+
+- **Internal resolution:** up to 4K, or your window size. *(N64: 240p)*
+- **Widescreen:** 16:9, 21:9, any window shape: a wider view, never stretched, split screen included.
+  *(N64: 4:3)*
+- **Frame rate:** uncapped, up to 1,000 fps. Bikes, camera, reflections and light trails all move smoothly in
+  between, while the race itself keeps the N64's pace, so it plays the same. *(N64: 30 fps at best)*
+- **Draw distance:** up to 5x, or no pop-in at all. *(N64: fixed)*
+- **Detail:** **Disable LOD** keeps bikes and track objects at full detail at any distance. *(N64: simpler
+  models further away, and in split screen even up close)*
+- **Picture style:** the original picture, or a darker, deeper one like the game on a CRT: dark and middle
+  tones get deeper while the lights stay bright. **N64 on a CRT** was matched by eye against a real N64 on a
+  CRT; **Night** and **Midnight** go darker, or set your own.
+- **Graphics options:** anti-aliasing, texture filtering, VSync, fullscreen, DirectX 11 or OpenGL.
+- **No shader stutter:** every shader the game uses ships in a list and is built once at first start (a second
+  or two, with a progress bar), then kept on disk. Nothing compiles mid-race, and after an update only the
+  changed ones are rebuilt.
+
+### Camera and HUD
+
+- **Race camera:** the N64's, or the **SkylineDrop** camera: the same smooth follow, but it doesn't hang off to
+  the side or trail far behind when zoomed out, and it zooms out further. Three sliders (**Side Pull**,
+  **Zoomed-Out Follow**, **Track Look-Ahead**) show its values, and moving one makes your own **Custom**
+  camera. *(N64: a camera on a spring behind your bike)*
+- **HUD:** **Fit HUD to Screen** moves it out to the screen's edges, or keep it in the 4:3 middle as on the
+  N64. **Hide "Wrong Way"** drops the flashing WRONG WAY sign, and **Hide Race HUD** hides the whole HUD.
+
+### Cheats and unlocks
+
+- **Cheats page:** nine of the N64's cheat codes as on/off switches with a description each, most working
+  mid-race, plus two of SkylineDrop's own: **Item Refill** (a new item whenever you fire with none) and
+  **Pickup Mix** (every pickup gives power weapons, mines, or anything). *(N64: typed in as a rider name)*
+- **Unlocks:** open the contest leagues, Duel, the superbikes, the second riders and every track (mirrored
+  too) with a switch. *(N64: passwords)*
+
+### Controls and saves
+
+- **Controls:** any gamepad (Xbox, PlayStation, Switch and more) or keyboard, fully remappable. N64
+  controllers too (the Switch Online one included), with their buttons shown by their own names. Give any
+  device to any player: pick it from a list, or choose Assign and press a button on it, which tells two
+  identical pads apart.
+- **Rumble:** rumble and saves at the same time, with adjustable strength. *(N64: the Rumble Pak, swapped
+  with your saves)*
+- **Saves:** an emulated Controller Pak (`.mpk`, as emulators use) with import and export, DexDrive files
+  too, and automatic backups.
+
+### Music and sound
+
+- **Music:** the N64 soundtrack, or, if you own the 1999 PC version of Extreme-G 2 (it is sold on Steam), its
+  CD soundtrack, played from your own install. The Extreme-G, XG3 and XGRA soundtracks that come with it can
+  play too, and **Jukebox** shuffles all four: a different track every race, none repeated until every one has
+  had its turn. Each track loops with a short crossfade, as the N64's tunes loop.
+- **Music controls:** previous track, next track and pause while you race, on keys or controller buttons of
+  your choice, and **Show Track Name** pops up the name of each new track.
+- **Volume:** the game's own **Sound Effects**, **Music** and **Speech** volume in the options menu too, saved
+  with the game's options.
+- **Experimental:** **PC Version Sound Effects** plays the PC version's sound effects, read from your own
+  install.
 
 Five of the N64's cheats that only change the look (**Hide Race HUD**, **Overhead Camera**, **Rolling Camera**,
 **Blocky Textures** and **Grid Look**) are plain options, so records and progress still save with them on. With a
