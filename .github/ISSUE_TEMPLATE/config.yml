@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, feedback and help
+    url: https://github.com/jrnelluc/xg2-decomp/discussions
+    about: How do I..., what do you think of..., show off your setup. Please ask here rather than opening an issue.
+  - name: Want to help with the decompilation?
+    url: https://github.com/jrnelluc/xg2-decomp/discussions
+    about: Say hello in Discussions. A contributor guide is coming.

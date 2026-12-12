@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in SkylineDrop crashes, looks wrong or plays differently from the N64.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Please don't post, link or ask for ROMs or game files: issues that do are closed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. Screenshots or a short video help a lot.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game?
+      description: Menu, mode, track, ship, lap... and does it happen every time?
+      placeholder: "Arcade, Nimbus 2, lap 2, every time"
+  - type: input
+    id: version
+    attributes:
+      label: Port version
+      description: From the zip's name or the top of README.txt.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer
+      description: Options menu (Esc / F1) > Graphics > Renderer.
+      options:
+        - DirectX 11
+        - OpenGL
+        - Don't know
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and graphics card
+      description: Windows version, Linux distribution, or Steam Deck.
+      placeholder: "Windows 11, NVIDIA RTX 3060"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        Drag xg2.log from the game's logs folder in here. Where that folder is: Windows and the Linux tarball, next to the game; the Linux AppImage (Steam Deck too), ~/.local/share/xg2/logs; RecompLauncher, recompdata/logs in the game's folder. After a crash, start the game once more and attach xg2-previous.log instead: that one holds the crash.
+    validations:
+      required: true

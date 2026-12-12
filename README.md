@@ -299,7 +299,7 @@ Please don't post, link or ask for ROMs or other game files anywhere in this rep
 ## Legal
 
 A fan project, not affiliated with or endorsed by the owners of Extreme-G 2 or by Nintendo. You need your own
-legally obtained copy of the game. This repository contains only original code and documentation: no
+legally obtained copy of the game. This repository and its releases contain only our own work: no
 copyrighted game data or Nintendo SDK files. Our code is released under the MIT licence (`LICENSE`); the
 libraries the port is built with (libultraship, SDL, Dear ImGui, stb and others) are listed with their licences
 in `THIRD_PARTY.txt` in each release.

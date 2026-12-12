@@ -1,0 +1,16 @@
+name: Feature request
+description: An idea for SkylineDrop. For questions or general feedback, please use Discussions instead.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What it should do, and why it would make the game better for you.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Other games or ports that do it well, screenshots, mock-ups.
