@@ -36,7 +36,7 @@ What the N64 had is in brackets after each one.
 
 ### Picture
 
-- **Internal resolution:** up to 4K, or your window size. *(N64: 240p)*
+- **Internal resolution:** up to 8K, or your window size. *(N64: 240p)*
 - **Widescreen:** 16:9, 21:9, any window shape: a wider view, never stretched, split screen included.
   *(N64: 4:3)*
 - **Frame rate:** uncapped, up to 1,000 fps. Bikes, camera, reflections and light trails all move smoothly in
