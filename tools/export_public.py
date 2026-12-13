@@ -53,6 +53,10 @@ NOT_PUBLIC = [
 NEVER = re.compile(r"^(asm|extracted|drafts|backup|\.claude|perm)/|(^|/)champ\.(fp|mpk|xg2r)$|\.mpk$|\.z64$|"
                    r"^docs/(NOTES|PLAN|CONTINUE_PROMPT|PROCESS_REVIEW)\.md$")
 
+# top-level names in --out the export leaves as they are: git's own folder, and the ownership file Quiver Launcher's
+# developer portal asks a project to add (quiverlauncher.com; a code it gives, committed straight to the public repo)
+KEEP_IN_OUT = {".git", ".quiver-verify"}
+
 PRIVATE = [
     (re.compile(r"[\w.+-]+@(?:gmail|hotmail|outlook|yahoo|icloud|proton(?:mail)?)\.\w+", re.I), "an e-mail address"),
     (re.compile(r"[A-Z]:[\\/]+Users[\\/]", re.I), "a Windows home folder"),
@@ -211,9 +215,10 @@ def main():
     if a.check:
         return
 
-    # write: everything in --out except .git is replaced
+    # write: everything in --out except .git (and files a launcher's site asked to have in the public repo, added
+    # there, not here) is replaced
     for name in os.listdir(out):
-        if name == ".git":
+        if name in KEEP_IN_OUT:
             continue
         p = os.path.join(out, name)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)

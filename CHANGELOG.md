@@ -19,6 +19,9 @@ How this file is kept (not shown on GitHub):
 
 ## [Unreleased]
 
+### Changed
+- The Linux AppImage's icon is the red SkylineDrop icon, as on the store pages.
+
 ## [1.0.0] - 2026-12-12
 
 First release. SkylineDrop is a native port of Extreme-G 2 (N64, USA), built from the decompiled game code, for 64-bit
