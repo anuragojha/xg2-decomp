@@ -6,6 +6,7 @@
 ![functions decompiled: 90.5%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/functions.svg) ![code decompiled: 68.8%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/code.svg) ![release: v1.0.0](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/port.svg) ![platforms: Windows | Linux | Steam Deck](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/platform.svg)
 <!-- badges:end -->
 
+<a href="https://recomplauncher.com/game/xg2-decomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 <a href="https://discord.gg/c2M47Qxufb"><img alt="Join us on Discord" src="https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/discord.svg" height="48"></a>
 
 **SkylineDrop is a byte-matching decompilation of the Nintendo 64 game Extreme-G 2, and a native port built from
@@ -107,7 +108,7 @@ changes the game from the N64 sits on the Advanced page, and each one is off unt
 
 ## Getting started
 
-**With [RecompLauncher](https://recomplauncher.com)** (Windows and Linux): install SkylineDrop from its
+**With [RecompLauncher](https://recomplauncher.com/game/xg2-decomp)** (Windows and Linux): install SkylineDrop from its
 catalog, point it at your ROM once, and press Play. It keeps the game up to date for you.
 
 **Or by hand,** from the [latest release](https://github.com/jrnelluc/xg2-decomp/releases/latest):
