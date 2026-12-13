@@ -8,7 +8,9 @@ there shows exactly what an upload would change. Nothing is committed or pushed.
 What goes out is a fixed list (PUBLIC below), never "everything but": our own C (src/, the port's drafts),
 the port, the tools, the decomp's config and symbol files, the replay tests (inputs and fingerprints), and the
 public docs (docs/BUILDING.md says how to build). What never goes out: asm/ (the ROM disassembly) and anything else made from the ROM, the working
-notes (docs/NOTES.md, PLAN.md and the rest), drafts/ and backup/, .claude/, local scripts. README.md is
+notes (docs/NOTES.md, PLAN.md and the rest), drafts/ and backup/, .claude/, local scripts, and the championship
+recording made from the user's own save (tests/replays/champ.*, any .mpk). NEVER below is checked on the final
+list as a second guard. README.md is
 docs/PUBLIC_README.md without its first comment (the note to us); .gitignore is written here for the public tree.
 
 Before anything is written, two checks, each of which stops the export:
@@ -38,9 +40,18 @@ PUBLIC = [
 ]
 # inside those, left out all the same
 NOT_PUBLIC = [
-    # (tests/replays/champ.mpk goes out: a Controller Pak save made by playing, the championship replay's start;
-    # checked 12-12: no run of it matches the ROM, and it holds only rider and player names and progress)
+    # the championship recording, made from the user's own save (champ.mpk is a copy of it): the old export
+    # (public_export.py, 12-11) kept it private; the replay tests go without it when it is absent. (12-12: went out
+    # with the first source export; left out from the next one if the user agrees.)
+    re.compile(r"(^|/)champ\.(fp|mpk|xg2r)$"), re.compile(r"\.mpk$"),
+    # this machine's working setup, of no use to anyone else
+    re.compile(r"^tools/(keep_working|save_drafts|queue_status|queue_stop)\.py$"),
+    # the old export scripts, if they ever come back from an older branch (removed 12-12; this file replaces them)
+    re.compile(r"^tools/(public_export|public_readme)\.py$"),
 ]
+# a second guard, checked on the final list whatever PUBLIC and NOT_PUBLIC say: the export stops if any is there
+NEVER = re.compile(r"^(asm|extracted|drafts|backup|\.claude|perm)/|(^|/)champ\.(fp|mpk|xg2r)$|\.mpk$|\.z64$|"
+                   r"^docs/(NOTES|PLAN|CONTINUE_PROMPT|PROCESS_REVIEW)\.md$")
 
 PRIVATE = [
     (re.compile(r"[\w.+-]+@(?:gmail|hotmail|outlook|yahoo|icloud|proton(?:mail)?)\.\w+", re.I), "an e-mail address"),
@@ -153,6 +164,9 @@ def main():
 
     files = [(f, open(os.path.join(ROOT, f), "rb").read()) for f in chosen(tracked())]
     files += [("README.md", readme()), (".gitignore", GITIGNORE.encode())]
+    never = [f for f, _ in files if NEVER.search(f)]
+    if never:
+        sys.exit("export_public: FAILED: never-public files on the list: " + " ".join(never))
     have = {f for f, _ in files}
     for need in ("docs/BUILDING.md", "port/functions.txt"):
         if need not in have and not a.check:
