@@ -1,0 +1,1 @@
+void func_8006541C(); extern s32 D_80182E80, D_80182E78; void func_80065370(G *P32 * P32 gfx, s32 a1) { func_8006541C(gfx); { G *_g = (*gfx)++; _g->w0 = 0xE7000000; _g->w1 = 0; } { G *_g = (*gfx)++; _g->w0 = 0xE3000C00; _g->w1 = 0x80000; } { G *_g = (*gfx)++; _g->w0 = 0xFC121824; _g->w1 = 0xFF33FFFF; } D_80182E80 = 1; D_80182E78 = a1; }

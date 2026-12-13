@@ -1,0 +1,13 @@
+#!/bin/sh
+# AppRun: starts the game from the AppImage (tools/package.py puts this at the top of the AppImage's folder).
+#
+# RecompLauncher unpacks the AppImage and runs this from a plain folder: the game then keeps its files as it does
+# from the tarball (beside itself, or in the launcher's data folder, RECOMPLAUNCHER_DATA).
+# Started from the AppImage file itself, the folder is a read-only mount that is gone when the game closes
+# (APPIMAGE is set then, and only then): the game is told to keep its files in the player's own data folder.
+here="$(dirname "$(readlink -f "$0")")"
+if [ -n "$APPIMAGE" ] && [ -z "$RECOMPLAUNCHER_DATA" ]; then
+    RECOMPLAUNCHER_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/xg2"
+    export RECOMPLAUNCHER_DATA
+fi
+exec "$here/xg2" "$@"

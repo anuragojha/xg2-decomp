@@ -1,0 +1,1 @@
+void func_8007C9E8(); void func_8007BD08(); void func_8007D0E8(); extern s32 D_801786B8; extern u8 D_8016DC10[], D_8016DBD0[]; extern void D_8004E0F8(); void func_8004E094(void) { func_8007C9E8(); D_801786B8 = 0; func_8007BD08(D_8016DC10, 1, D_8004E0F8, 0, D_8016DBD0, 10); func_8007D0E8(D_8016DC10); }

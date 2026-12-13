@@ -1,0 +1,1 @@
+void func_8013BDF4(s32 * P32 a) { s32 t = *a++; switch (t) { case 0: break; case 1: a[0] = -a[0]; a[3] = -a[3]; break; case 2: a[0] = -a[0]; a[3] = -a[3]; a[6] = -a[6]; break; case 3: case 99: a[0] = -a[0]; a[3] = -a[3]; a[6] = -a[6]; a[9] = -a[9]; break; } }

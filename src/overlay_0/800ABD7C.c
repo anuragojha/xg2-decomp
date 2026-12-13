@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4; void *P32 f8; } P; P *P32 func_800ABD08(); void *P32 func_8004D4A8(); void func_800619B0(); void *P32 func_800ABD7C(s32 a0) { s32 src; P *p = func_800ABD08(a0, &src); if (p->f8 == 0) { p->f8 = func_8004D4A8(p->f4); func_800619B0(p->f8, src, p->f4); PC_HOOK(xg2_convert_resource(a0, (u8 *)p->f8, p->f4)); } return p->f8; }

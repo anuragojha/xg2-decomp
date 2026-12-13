@@ -1,0 +1,1 @@
+typedef struct { u8 pad[148]; s16 h[5]; s16 n; } O; typedef struct { u8 pad[9800]; s16 a[50]; u16 cnt; } D; extern D D_80168FC0; void func_8010DDAC(O * P32 o) { s32 i; for (i = 0; i < o->n; i++) { if (o->h[i] != -1) { D_80168FC0.a[o->h[i]] = 0; D_80168FC0.cnt--; o->h[i] = -1; } } o->n = 0; }

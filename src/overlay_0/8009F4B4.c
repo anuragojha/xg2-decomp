@@ -1,0 +1,1 @@
+void func_8009F3DC(s32, s32, s32, s32, f32, f32, f32, f32, f32 *); void func_8009F184(f32 *, s32, s32); void func_8009F4B4(s32 a0, s32 a1, s32 a2, s32 a3, f32 a, f32 b, f32 c, f32 d, s32 p, s32 q) { f32 m[12]; func_8009F3DC(a0, a1, a2, a3, a, b, c, d, m); func_8009F184(m, q, p); }

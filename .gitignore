@@ -1,0 +1,25 @@
+# the ROM and everything made from it stay on your own PC
+baserom*
+*.z64
+*.n64
+*.v64
+asm/
+extracted/
+build/
+# tools and output
+.venv*/
+__pycache__/
+toolchain/
+perm/
+builds/
+tests/replays/out/
+tests/replays/out-linux/
+# libultraship (cloned by the build setup, docs/BUILDING.md) and the port's build output
+port/libultraship/
+port/build*/
+port/vcpkg/
+port/*.log
+port/gen/
+port/x64/
+port/Release/
+port/run/

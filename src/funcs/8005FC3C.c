@@ -1,0 +1,1 @@
+void func_80063E24(); s32 func_800621B0(); s32 func_800621C0(); void func_800620CC(); extern s32 D_80181E48, D_80181E4C, D_80173D08, D_80091E54; void func_8005FC3C(void) { s32 i; func_80063E24(); if (D_80181E48 == 0) { D_80181E48 = 1; D_80181E4C = D_80173D08; for (i = func_800621B0() - 1; i >= 0; i--) { func_800620CC(func_800621C0(i, 0)); } D_80091E54 = 0; } }

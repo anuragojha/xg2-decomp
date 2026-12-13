@@ -1,0 +1,1 @@
+typedef struct { u8 pad[23]; u8 b; u8 pad2[32]; } E56; typedef struct { u8 pad[56]; E56 *P32 t; } P; typedef struct { u8 pad[8]; P *P32 p; } Q; extern Q *P32 D_8017CCB8; typedef struct { s16 h0, n; s16 idx[1]; } A; s32 func_800F15B8(A * P32 a) { E56 *t = D_8017CCB8->p->t; if (t == 0) return 0; return t[a->idx[a->n]].b >> 7; }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SkylineDrop
+Comment=Decompilation and native port of Extreme-G 2 (N64); needs your own ROM
+Exec=xg2
+Icon=xg2
+Categories=Game;
+Terminal=false

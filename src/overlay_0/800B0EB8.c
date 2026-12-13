@@ -1,0 +1,1 @@
+u16 func_80065670(); void *P32 func_800B0E88(); void func_80065618(); void *P32 func_80061894(); void *P32 func_800B0EB8(void * P32 s) { void *p = func_800B0E88((func_80065670(func_80061894(s)) + 1) * 2); func_80065618(p, func_80061894(s)); return p; }

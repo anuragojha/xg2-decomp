@@ -1,0 +1,2 @@
+u8 func_80070354(u16 c) { if ((u16)(c - 48) < 10) { return c + 224; } if ((u16)(c - 65) < 26) { return c + 217; } if ((u16)(c - 97) < 26) { return c + 185; } switch (c) { case 0: return 0; default: return 15; case 33: return 52; case 34: return 53; case 35: return 54; case 39: return 55; case 42: return 56; case 43: return 57; case 44: return 58; case 45: return 59; case 46: return 60; case 47: return 61; case 58: return 62; case 61: return 63; case 63: return 64; case 64: return 65; } }
+

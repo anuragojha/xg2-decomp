@@ -1,0 +1,1 @@
+s32 *P32 func_8004D550(); void func_8004D65C(); void func_8007BCA8(); s32 *P32 func_8004D7A0(s32 * P32 a0) { s32 *p = func_8004D550(*a0); func_8004D65C(p, a0, p); *p = (s32)p + (*p & 0xFFFFFF); func_8007BCA8(); return p; }

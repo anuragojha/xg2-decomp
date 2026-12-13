@@ -1,0 +1,1 @@
+void func_8005DED4(f32, f32, PC_DECL_AS(s32, f32), PC_DECL_AS(s32, f32), f32, f32, s32, s32); void func_8005E004(u8 * P32 a0, s32 a1) { func_8005DED4(*(f32 *)a0, *(f32 *)(a0 + 4), PC_ARG_AS(s32, f32, *(s32 *)(a0 + 8)), PC_ARG_AS(s32, f32, *(s32 *)(a0 + 920)), *(f32 *)(a0 + 924), *(f32 *)(a0 + 928), a1, *(s32 *)(a0 + 1384)); }

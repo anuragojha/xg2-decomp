@@ -1,0 +1,1 @@
+f32 sqrtf(f32); void func_800F3050(f32 * P32 a, f32 * P32 out) { f32 dx = a[4] - a[7]; f32 dy = a[5] - a[8]; f32 dz = a[6] - a[9]; f32 d = sqrtf(dx * dx + dy * dy + dz * dz); out[0] = dx / d; out[1] = dy / d; out[2] = dz / d; }

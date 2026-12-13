@@ -1,0 +1,1 @@
+typedef struct { s32 a, b, c, d; u8 pad[24]; s32 e; } R44; typedef struct { R44 e[8]; s32 n; } Q; extern Q D_801887D0; void func_8007128C(s32 a0, s32 a1, s32 a2, s32 a3) { Q *q = &D_801887D0; q->e[q->n + 1].a = 4; q->e[q->n + 1].b = a1; q->e[q->n + 1].c = a2; q->e[q->n + 1].d = a3; q->e[q->n + 1].e = -1; q->n++; }

@@ -1,0 +1,1 @@
+extern s32 D_800E6984, D_800E64FC, D_800E6500, D_800E6504; extern u8 D_800E3E7C[]; s32 func_800CCB0C(void) { switch ((u32)D_800E6984) { case 3: case 4: return 139; case 7: case 8: if (D_800E64FC != 0 || D_800E6500 != 0) return 140; if (D_800E6504 != 0) return 141; return 142; } return (s32)D_800E3E7C; }

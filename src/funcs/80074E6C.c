@@ -1,0 +1,1 @@
+typedef struct { u32 w0, w1; } Gfx; void func_80074E30(Gfx *P32 *gp, u8 *font, s32 idx, s16 x, s16 y, u32 sx, u32 sy); void func_80074E6C(Gfx *P32 * P32 gp, u8 * P32 font, s32 idx, s16 x, s16 y, u32 s) { func_80074E30(gp, font, idx, x, y, s, s); }

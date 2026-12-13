@@ -1,0 +1,1 @@
+extern s32 D_80090D00, D_80090D04; s32 func_8004D434(); s32 func_8004D4A8(s32 size) { s32 p; if (D_80090D00 != 0 && size <= D_80090D04) { size = (size + 15) & ~15; p = D_80090D00; D_80090D00 = p + size; D_80090D04 -= size; PC_HOOK(xg2_heap_alloc(p, size)); return p; } return func_8004D434(size); }

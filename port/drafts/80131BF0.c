@@ -1,0 +1,3 @@
+typedef struct { u8 pad0[0x10]; Vec3f s0, s1; Vec3f d0, d1; u8 pad40[0x78]; Vec3f a, b, pa, pb; u8 padE8[0x30]; Vec3f axb; u8 pad124[0x2C]; Vec3f axa; } OB; float sqrtf(float); 
+#define DAMP(P, PP, AX) x = o->P.x; y = o->P.y; z = o->P.z; vx = (x - o->PP.x) * k; vy = (y - o->PP.y) * k; vz = (z - o->PP.z) * k; len = sqrtf(o->AX.x * o->AX.x + o->AX.y * o->AX.y + o->AX.z * o->AX.z); if (len > 0.0f) { d = (o->AX.x * vx + o->AX.y * vy + o->AX.z * vz) / (len * len); vx -= o->AX.x * d; vy -= o->AX.y * d; vz -= o->AX.z * d; } o->P.x = o->PP.x = x - vx; o->P.y = o->PP.y = y - vy; o->P.z = o->PP.z = z - vz;
+void func_80131BF0(OB * P32 o) { f32 x, y, z, vx, vy, vz, len, d; f32 k = 0.85714287f; DAMP(a, pa, axa) DAMP(b, pb, axb) o->d0 = o->s0; o->d1 = o->s1; }

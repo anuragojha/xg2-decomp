@@ -1,0 +1,1 @@
+f32 func_8007B5A8(f32); typedef struct { u8 pad[1304]; f32 f1304; } O; f32 func_800D9AF4(O * P32 o, f32 a, f32 b) { f32 x = func_8007B5A8(o->f1304 + func_8007B5A8(a)); f32 y = func_8007B5A8(o->f1304 + func_8007B5A8(b)); return x * 0.25f + y * 0.75f; }

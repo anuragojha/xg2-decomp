@@ -1,0 +1,1 @@
+extern u16 D_800E1BF4[]; u16 func_800C0A30(u16 c, s32 dir) { u16 *grp, *p; for (grp = D_800E1BF4; *grp != 0; grp = p + 1) { for (p = grp; *p != 0; p++) { if (*p == c) { if (dir != 0) { p++; if (*p == 0) p = grp; } else { p--; if (p < grp) { p++; while (p[1] != 0) p++; } } return *p; } } } return c; }

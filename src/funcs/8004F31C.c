@@ -1,0 +1,1 @@
+typedef struct { u16 a; u8 f2; u8 pad[9]; } N12; void func_8004F31C(u8 * P32 a0, u16 * P32 a1, u16 * P32 a2, s32 a3) { if (*a1 <= 0xFDFF) { a1 = &a2[*a1]; { u8 *p = &a0[*a1 * 12]; p[2] |= 0x10; } func_8004F31C(a0, a1 + 1, a2, a3); func_8004F31C(a0, a1 + 2, a2, a3); } }

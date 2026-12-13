@@ -1,0 +1,1 @@
+s32 func_800C0ACC(u8 * P32 a, u8 * P32 b) { s32 ca, cb; while (*a != 0 || *b != 0) { ca = *a; cb = *b; if ((u32)(ca - 65) < 26) ca += 32; if ((u32)(cb - 65) < 26) cb += 32; a++; if (ca != cb) return -1; b++; } return 0; }

@@ -1,0 +1,1 @@
+f32 fabsf(f32); extern f32 D_800E48C8; typedef struct { u8 pad[44]; f32 f44; } S; extern S D_800E48A8; void func_800C5860(s32 dt) { f32 a = D_800E48C8; while (a > 180.0f) a -= 360.0f; while (a < -180.0f) a += 360.0f; a = 4.0f - fabsf(a) * 0.083333336f; if (!(a >= 0.0f)) a = 0.0f; D_800E48A8.f44 -= dt * a; }

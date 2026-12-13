@@ -1,0 +1,1 @@
+typedef struct { u8 c[8]; u8 pad[112]; } E120; typedef struct { E120 e[2]; s32 f240; } O; extern s32 D_80091E70; void func_800EEC78(O * P32 o) { o->f240 = 0; o->e[D_80091E70].c[0] = 128; o->e[D_80091E70].c[1] = 128; o->e[D_80091E70].c[2] = 128; o->e[D_80091E70].c[4] = 128; o->e[D_80091E70].c[5] = 128; o->e[D_80091E70].c[6] = 128; }

@@ -1,0 +1,1 @@
+void func_800FDA98(f32 *, f32 *, s32, void *); void func_80097AC0(f32 * P32 v) { f32 a[3]; f32 b[3]; u8 buf[56]; a[0] = v[0]; a[1] = v[1]; a[2] = v[2]; b[0] = v[3]; b[1] = v[4]; b[2] = v[5]; func_800FDA98(b, a, 10, buf); v[0] = a[0]; v[1] = a[1]; v[2] = a[2]; }

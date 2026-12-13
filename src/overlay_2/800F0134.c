@@ -1,0 +1,1 @@
+f32 sqrtf(f32); void func_800F0134(f32 * P32 a, f32 * P32 b, f32 * P32 o) { f32 x = a[1] * b[2] - a[2] * b[1]; f32 y = a[2] * b[0] - a[0] * b[2]; f32 z = a[0] * b[1] - a[1] * b[0]; f32 len = sqrtf(x * x + y * y + z * z); f32 inv; if (len > 0.0f) { inv = 1.0f / len; o[0] = x * inv; o[1] = y * inv; o[2] = z * inv; } else { o[0] = 1.0f; o[1] = 0.0f; o[2] = 0.0f; } }

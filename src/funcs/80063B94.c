@@ -1,0 +1,1 @@
+typedef struct { s32 a, b, c, d; } E16; s32 func_80063800(); void func_80063A3C(); extern E16 *P32 D_80092D38; extern u32 D_801823E0; s32 func_80063B94(u32 a0) { s32 r; if (a0 < D_801823E0) { r = func_80063800(D_80092D38[a0].c); if (r != 0) { func_80063A3C(a0, r); return r; } } return 0; }

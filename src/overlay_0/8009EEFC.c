@@ -1,0 +1,1 @@
+typedef struct { s32 f0; s16 id; s16 a; s16 b; u8 c[4]; u8 pad[62]; s32 x, y, z; u8 pad2[16]; } E; typedef struct { s32 f0, f4, f8, f12, f16; E e[24]; } H; void func_800A1028(s32, E *, s32); void func_8009EEFC(H * P32 h) { s32 i; for (i = 0; i < 24; i++) { if (h->e[i].id >= 0) { func_800A1028(h->e[i].id, &h->e[i], 1); h->e[i].id = -1; } } }

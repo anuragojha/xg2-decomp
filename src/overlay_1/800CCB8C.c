@@ -1,0 +1,1 @@
+extern s32 D_800E650C, D_800E6984; extern u8 D_800E3F5C[], D_800E3F10[]; s32 func_80070ED4(); void func_800C9138(); void func_800CCB8C(void) { if (func_80070ED4() >= 0 && D_800E650C != 0) { func_800C9138(D_800E3F5C, 0); D_800E6984 = 5; } else { func_800C9138(D_800E3F10, 0); } }

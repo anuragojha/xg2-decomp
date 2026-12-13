@@ -1,0 +1,1 @@
+typedef struct { s32 x, y, z; f32 nx, ny, nz; } PL; s32 func_800EEB94(PL * P32 pl, f32 x, f32 y, f32 z) { f32 d[3]; f32 n[3]; if (pl == 0) return 0; d[0] = x - pl->x; d[1] = y - pl->y; d[2] = z - pl->z; n[0] = pl->nx; n[1] = pl->ny; n[2] = pl->nz; if (d[0] * n[0] + d[1] * n[1] + d[2] * n[2] < 0.0f) return 0; return 1; }

@@ -1,0 +1,1 @@
+s32 func_8009DC4C(void) { return 0; }

@@ -1,0 +1,1 @@
+extern s32 D_800E64B0; void func_800CF920(f32 * P32 a, s32 * P32 b) { switch (D_800E64B0) { case 1: *a = 0.5f; *b = 30; break; case 2: *a = 0.42f; *b = 30; break; case 3: *a = 0.4f; *b = 28; break; case 4: *a = 0.39f; *b = 26; break; case 8: *a = 0.35f; *b = 22; break; } }

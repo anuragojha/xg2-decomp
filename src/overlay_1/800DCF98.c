@@ -1,0 +1,1 @@
+f32 func_800DCF98(u8 *P32 * P32 p, s32 * P32 n) { f32 v; u8 *b = (u8 *)&v; u8 *q; if (*n >= 4) { q = *p; b[0] = *q++; b[1] = *q++; b[2] = *q++; b[3] = *q++; *p = q; *n -= 4; return v; } return 0.0f; }

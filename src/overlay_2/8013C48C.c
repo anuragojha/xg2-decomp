@@ -1,0 +1,1 @@
+typedef struct { s32 f0; u8 pad[260]; } E; extern E *P32 D_8016BE48; E *P32 func_8013C48C(s32 a0, s32 * P32 out) { s32 i; retry: for (i = 0; i < 7; i++) { if (D_8016BE48[i].f0 == 0) { *out = i; return &D_8016BE48[i]; } if (a0 != 0 && (D_8016BE48[i].f0 == 11 || D_8016BE48[i].f0 == 12)) { *out = i; return &D_8016BE48[i]; } } if (a0 == 0) { a0 = 1; goto retry; } return 0; }

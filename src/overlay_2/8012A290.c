@@ -1,0 +1,1 @@
+typedef struct { u8 pad[1352]; s32 a; s32 b; u8 c[4]; } O; extern u8 D_8015CF78[][4]; void func_8012A290(O * P32 o, PC_PARAM_AS(s32, f32, a), PC_PARAM_AS(s32, f32, b), s32 i) { PC_PARAM_BITS(s32, f32, a) PC_PARAM_BITS(s32, f32, b) o->a = a; o->b = b; o->c[0] = D_8015CF78[i][0]; o->c[1] = D_8015CF78[i][1]; o->c[2] = D_8015CF78[i][2]; o->c[3] = D_8015CF78[i][3]; }

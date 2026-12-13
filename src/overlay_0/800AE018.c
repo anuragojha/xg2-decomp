@@ -1,0 +1,1 @@
+typedef struct { u8 pad[192]; s32 f192; } P; extern s32 D_80184580, D_8018D9E0; extern P *P32 D_8018D884; s32 func_800AE018(s32 * P32 out) { if (D_80184580 != 1) { return 0; } if (D_8018D9E0 == 0) { return 0; } *out = D_8018D884->f192; return 1; }

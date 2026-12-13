@@ -1,0 +1,92 @@
+# Changelog
+
+What changed in each release of SkylineDrop, the decompilation and native port of Extreme-G 2 (N64), newest
+first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+<!--
+How this file is kept (not shown on GitHub):
+- Every change a player can notice gets its line in the same commit that makes it, under "Unreleased", in
+  Added (new things), Changed (things that work differently) or Fixed (bugs).
+- release-1.0 collects 1.0.x bug fixes; master collects the next bigger version. A fix made on release-1.0
+  and copied to master is listed on both.
+- Left out: test and build tools, matched functions that change nothing in play, internal clean-up.
+  A match that fixes something a player can see or hear does get a "Fixed" line.
+- At release: rename "Unreleased" to "[VERSION] - YYYY-MM-DD" and start a new empty "Unreleased" above it.
+  That section is the release notes.
+-->
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-12
+
+First release. SkylineDrop is a native port of Extreme-G 2 (N64, USA), built from the decompiled game code, for 64-bit
+Windows 10/11 and Linux (Steam Deck included, native or through Proton). You supply your own ROM: the game asks
+for it at the first start and keeps a copy. No game data comes with the download.
+
+The whole game plays: single races, practice, the championship, and split-screen races and battle arenas for
+up to four players, with music, sound and saves.
+
+### Added
+
+- Internal resolution up to 8K, or your window size.
+- Widescreen in any window shape, split screen included, with a "Fit HUD to Screen" option or the N64's 4:3 HUD.
+- Advanced page: everything that changes the game from the N64, in sections (Camera, Detail, HUD, Just for
+  Fun). Graphics keeps the PC's display settings.
+- Option to hide the flashing WRONG WAY sign.
+- Disable LOD: bikes and track objects at full detail at any distance (the N64 draws simpler models further
+  away, and in split screen even up close).
+- Menu names, buttons and choices in Title Case (Quit Game, Overhead Camera, Unlimited Nitros).
+- SkylineDrop race camera: keeps the N64 camera's smooth follow, but doesn't hang off to the side or trail far
+  behind when zoomed out, and zooms out further. The N64's camera is one switch away. Three sliders (Side Pull,
+  Zoomed-Out Follow, Track Look-Ahead) show each camera's values, and changing them makes your own "Custom" camera.
+- Uncapped frame rate (up to 1,000 fps) with smooth in-between frames, while races keep the N64's pace.
+- Draw distance up to 5x, or no pop-in at all.
+- Picture style: a darker, deeper picture, like the game on a CRT. Dark and middle tones get deeper while white
+  and the lights stay bright. Step through "N64 on a CRT" (matched by eye against a real N64 on a CRT), "Night"
+  and "Midnight"; each style's two values, depth and black level, are shown under it, and changing them makes
+  your own "Custom" style. "Original", the default, leaves the picture exactly as it was.
+- Graphics options: anti-aliasing, texture filtering, VSync, fullscreen, DirectX 11 or OpenGL.
+- Every shader is prepared once at the first start, so nothing compiles mid-race.
+- Any gamepad or keyboard, fully remappable, N64 controllers included. Any device can be given to any player.
+- Rumble and saves at the same time, with adjustable rumble strength.
+- Emulated Controller Pak saves (`.mpk`) with import and export (DexDrive files too) and automatic backups.
+- Music: the N64 soundtrack, or, with the 1999 PC version installed (Steam), its CD soundtrack, the Extreme-G,
+  XG3 and XGRA soundtracks, or Jukebox (all of them shuffled, none repeated until each has played).
+- Music controls while racing: previous track, next track and pause, on keys or buttons of your choice (RB and
+  the right stick's click to start with; player 1's controller in split screen), with an optional pop-up
+  showing the track's name.
+- Sound effects, music and speech volume in the options menu: the game's own settings, saved with its options.
+- The mouse pointer hides 2 seconds after the mouse last moved, or as soon as a controller is used.
+- Freezes are written to the log, and the next start notes it when the last run ended unexpectedly.
+- Experimental: the PC version's sound effects, read from your own install.
+- Options menu at any time: Esc or F1, or the View (Back) button on a gamepad. On a gamepad the left stick moves
+  through it like the D-pad, the right stick scrolls the page, and LB / RB change page.
+- Cheats page in the options menu: nine of the game's own cheat codes (the ones typed as a rider name on the
+  N64) as on/off switches, each with a short description. Most work straight away, in the middle of a race too; the
+  ones the game sets up while a race loads say "Next Race" when switched on mid-race. While any is on, records
+  are not saved and winning a contest league doesn't unlock the next league or bike: the page list shows how
+  many are on, and a short message says so when a race ends (it can be turned off). "Save Progress with Cheats
+  On" lifts that: off unless you choose it, as on the N64.
+- Two cheats of SkylineDrop's own, under the N64 ones: Item Refill (press fire with no item for a new one from
+  a set you choose: the regular weapons, every item, the power weapons, or one item of your choice) and
+  Pickup Mix (every pickup on the track gives power weapons, mines, or anything: Overkill, Tripwire, Chaos).
+- Five of the N64's cheat codes are ordinary Advanced options: Hide Race HUD, Overhead Camera, Rolling Camera, Blocky
+  Textures and Grid Look. They don't count as cheats, so records and progress are saved as usual with them on.
+- Unlocks, in their own section of the Cheats page: what the N64's passwords do, without typing one (the contest
+  leagues, Duel, the superbikes, the second riders, every track and its mirrored versions). Unlike a cheat, an
+  unlock is added to your saved progress and stays.
+
+### Known issues
+
+- OpenGL fullscreen: some graphics drivers flicker the screens for a moment when the game goes fullscreen.
+  DirectX 11 (the default) doesn't.
+- Two monitors with different refresh rates: a window on the faster one can be held to the main monitor's rate.
+  Fullscreen gets the full rate.
+- Steam Controller and Steam Deck: started outside Steam while Steam is running (on the Deck: from Desktop
+  Mode), the controls stay on Steam's desktop layout (mouse and keyboard), so presses can arrive twice or as
+  clicks. Add the game to Steam as a non-Steam game and start it from there, or quit Steam first.
+
+[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.0

@@ -1,0 +1,1 @@
+typedef struct { s32 f0, x, y, w, h; } R; s32 func_800D8D28(s32 px, s32 py, R * P32 r) { s32 cx = r->x + r->w / 2; s32 cy = r->y + r->h / 2; s32 dx, dy; if (cy >= py) return 0x7FFFFFFF; dy = py - cy; dx = px - cx; if (dx < 0) return dy + (cx - px) * 4; return dy + dx * 4; }

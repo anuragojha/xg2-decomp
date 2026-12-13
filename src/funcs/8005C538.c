@@ -1,0 +1,3 @@
+extern s32 D_800927F8, D_800927FC, D_800927E0, D_800927D8, D_800927DC, D_801816A8, D_80180884; extern s32 D_8017F438[]; extern s16 D_800927D0[]; extern u8 D_8017EFC8[]; void func_80086848(); void func_8007CD08(); void func_8007BCA8(); void func_80086A44(); void func_80086BD4(); void func_8005C010(); s32 func_8005C538(void) { s32 i; s32 k; if (D_800927F8 != 0) { D_800927FC = N64_IO_READ32(0xA4500004) >> 2; k = (D_800927E0 - 1) % 3; func_80086848(D_8017F438[k], D_800927D0[k] << 2); for (i = 0; i < D_800927D8; i++) { func_8007CD08(D_8017EFC8, 0, 0); } func_8007BCA8(); func_80086A44(D_80180884); func_80086BD4(D_80180884); func_8005C010(); D_801816A8++; D_800927D8 = 0; D_800927DC ^= 1; D_800927E0++; } return 0; }
+
+

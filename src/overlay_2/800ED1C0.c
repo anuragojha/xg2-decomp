@@ -1,0 +1,1 @@
+typedef struct N { u8 pad[52]; struct N *P32 next; u8 pad2[12]; s32 f68; } N; extern N *P32 D_801605D8[]; void func_800ED1C0(N * P32 n) { N *P32 *b = &D_801605D8[n->f68 >> 11]; N *c = *b; N *prev; if (c == n) { *b = c->next; return; } prev = c; while ((c = c->next) != 0) { if (c == n) { prev->next = c->next; return; } prev = c; } }

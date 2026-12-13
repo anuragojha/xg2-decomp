@@ -1,0 +1,1 @@
+extern s32 D_80174748[32]; s32 func_800F7FC8(s32 a) { s32 hi = (a & 0xFFFF) >> 11; s32 lo = a & 0x7FF; if (lo < 256) { hi--; return D_80174748[hi & 31]; } else if (lo > 1792) { hi++; return D_80174748[hi & 31]; } return 0; }

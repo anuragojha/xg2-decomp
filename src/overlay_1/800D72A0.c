@@ -1,0 +1,1 @@
+extern u16 *P32 D_800E6DE8; extern u8 *P32 D_800E6DEC; u16 *P32 func_80061894(); void func_800D72A0(u16 * P32 a) { if ((s32)a < 0) { if (*a == 9509) { D_800E6DEC = (u8 *)(a + 1); D_800E6DE8 = 0; } else { D_800E6DE8 = a; D_800E6DEC = 0; } } else { D_800E6DE8 = func_80061894(a); D_800E6DEC = 0; } }

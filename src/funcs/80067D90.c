@@ -1,0 +1,1 @@
+extern u8 D_80185DBC, D_80185DBD, D_80185DBE; extern s32 D_80185DB8; void func_80067D90(u8 a0, u8 a1, u8 a2, s32 a3) { D_80185DBC = a0; D_80185DBD = a1; D_80185DBE = a2; D_80185DB8 = a3; }

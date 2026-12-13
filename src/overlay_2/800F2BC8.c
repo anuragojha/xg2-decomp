@@ -1,0 +1,1 @@
+f32 sqrtf(f32); f32 func_800F2BC8(s16 * P32 a, f32 * P32 b, s32 x, s32 y, s32 z) { f32 dx = b[0] - (x + a[0]); f32 dy = b[1] - (y + a[1]); f32 dz = b[2] - (z + a[2]); return sqrtf(dx * dx + dy * dy + dz * dz); }

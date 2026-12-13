@@ -1,0 +1,6 @@
+{
+  "name": "alsa",
+  "version": "0",
+  "description": "Empty on purpose: SDL finds the system's libasound (libasound2-dev) and loads it at run time, so no LGPL code is built into the program (port/build_linux.sh).",
+  "supports": "linux"
+}

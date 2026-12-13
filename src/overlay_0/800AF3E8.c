@@ -1,0 +1,1 @@
+f32 func_8007B5A8(f32); f32 func_80079DB8(f32); void func_800AF3E8(s16 * P32 m, s32 ang, s16 * P32 out) { f32 a = ang * 0.0007669904f; s32 s = func_8007B5A8(a) * 4096.0f; out[0] = (m[0] * s) >> 12; out[1] = (m[3] * s) >> 12; out[2] = (m[6] * s) >> 12; out[3] = func_80079DB8(a) * 4096.0f; }

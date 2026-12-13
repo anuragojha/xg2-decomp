@@ -1,0 +1,1 @@
+extern u8 D_800E4438[]; s32 func_800DF880(); void func_8005CCE0(s32, f32, s32, s32, s32); void func_800DAC0C(); void func_800CA4C0(s32 a0) { if (a0 != 0) { if (func_800DF880(D_800E4438) == 0) { func_8005CCE0(9, 1.5f, 0x10000, 64, 0); func_800DAC0C(197, 0, 255, 0, 0, 0, 0, 0); } else { func_8005CCE0(22, 1.0f, 0x10000, 64, 0); func_800DAC0C(196, 0, 0, 255, 0, 0, 0, 0); } } }

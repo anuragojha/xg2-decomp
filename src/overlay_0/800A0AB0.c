@@ -1,0 +1,1 @@
+typedef struct { s32 w[8]; } T; extern T D_80096880; extern s32 D_800B2A20, D_800B2A28, D_80091E74; void func_8009B928(T *); typedef struct { u8 pad[88]; s32 f88, f92; } O; void func_800A0AB0(O * P32 o) { T buf = D_80096880; D_800B2A20 = 1; func_8009B928(&buf); D_800B2A20 = 0; o->f88 = D_800B2A28; o->f92 = D_80091E74; }

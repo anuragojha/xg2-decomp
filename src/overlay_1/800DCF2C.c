@@ -1,0 +1,1 @@
+s32 func_800DCF2C(u8 *P32 * P32 p, s32 * P32 n) { s32 a, b, c, d; u8 *q; if (*n >= 4) { q = *p; a = *q++; b = *q++; c = *q++; d = *q++; *p = q; *n -= 4; return (a << 24) | (b << 16) | (c << 8) | d; } return 0; }

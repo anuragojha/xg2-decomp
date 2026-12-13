@@ -1,0 +1,1 @@
+extern u8 D_80173CC0[], D_800B6194[]; u16 *P32 func_80061894(); void func_80066574(); void func_800C92DC(s32 id) { u16 *s = func_80061894(id); s32 n = 0; s32 i; for (i = 0; s[i] != 0; i++) { if (s[i] == 13 || s[i] == 10) n++; } func_80066574(D_80173CC0, D_800B6194, 0, 16, 0xFFFFFF, 0, -n * 8, 1, 32, s); }

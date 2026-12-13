@@ -1,0 +1,1 @@
+typedef struct { s32 f0; u32 f4; s32 f8; s32 f12; } A; extern u16 D_800E6B90; extern s32 D_800E3FE8, D_80091E74; A *P32 func_800639B0(); void func_8009E3E4(A *, f32); void func_8009E318(); void func_800D41A0(void) { A *a = func_800639B0(D_800E6B90); func_8009E3E4(a, 1.0f); if (a->f4 >= a->f12 - 1) func_8009E318(a, 0, 1); if (++D_800E3FE8 >= 2) { D_800E3FE8 = 0; D_80091E74++; } }

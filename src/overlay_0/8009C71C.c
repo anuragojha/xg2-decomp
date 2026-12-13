@@ -1,0 +1,1 @@
+typedef struct { u8 pad[68]; } E68; typedef struct { u8 pad[36]; E68 e[4]; s32 f308; s32 f312; } O; void func_8009C054(E68 *); void func_8009C71C(s32 a0, O * P32 o, s32 v) { s32 i; if (o->f308 != 0 && o->f312 != v) { o->f312 = v; for (i = 0; i < o->f308; i++) func_8009C054(&o->e[i]); } }

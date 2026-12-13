@@ -1,0 +1,31 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "SkylineDrop",
+  "repo": "jrnelluc/xg2-decomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Extreme-G 2 ROM (USA, NG2E): .z64, .n64 or .v64, or a .zip holding one",
+      "formats": [{ "type": "file", "extensions": ["z64", "n64", "v64", "zip"] }],
+      "check": { "ids": ["NG2E"] },
+      "dumps": [
+        { "name": "USA", "size": 12582912, "crc32": "81a4c28b" },
+        { "name": "USA (.v64)", "size": 12582912, "crc32": "849c18ce" }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["xg2.exe", "SkylineDrop-Linux-x64.AppImage", "xg2"],
+    "args": ["--rom", "{input:game}"]
+  },
+  "saves": ["{data}/saves/xg2.mpk"],
+  "exit_codes": { "0": "ok" },
+  "folders": {
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d11": "11_0" } },
+    "linux": { "glibc": "2.35", "graphics": { "opengl": "3.0" } }
+  }
+}

@@ -1,0 +1,1 @@
+s32 func_801042FC(s32, s32, s32, s32); void func_801044E8(s32 n, s32 x, s32 y) { s32 d[7]; s32 i; s32 m; s32 cx; m = n % 10000000; for (i = 0; i < 7; i++) { d[i] = m % 10; m /= 10; } cx = x; for (i = 6; i >= 0; i--) { func_801042FC(d[i], cx, y, 2); cx += 15; } }

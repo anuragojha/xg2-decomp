@@ -1,0 +1,1 @@
+extern u8 D_80093120[], D_8009315C[], D_800931C8[], D_80093264[]; u8 *P32 func_800669F8(u32 a) { switch (a) { case 6: return D_80093120; case 7: return D_8009315C; case 8: return D_800931C8; case 9: return D_80093264; } return 0; }

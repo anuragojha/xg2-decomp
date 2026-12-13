@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4, f8, fC, f10, f14; } E24; typedef struct { u8 pad[1320]; u8 *P32 a; u8 *P32 b; s32 c; s32 d; } O; void func_800D9AB0(O * P32 o, u8 * P32 base, s32 i) { E24 *e = &((E24 *)base)[i]; u16 *p = (u16 *)(base + e->f10); u8 *q = base + e->fC; o->a = (u8 *)p + 8; o->b = q + 8; o->c = p[0]; o->d = p[1]; }

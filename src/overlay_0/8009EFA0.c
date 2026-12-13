@@ -1,0 +1,1 @@
+f32 sqrtf(f32); void func_8009EFA0(f32 * P32 x, f32 * P32 y, f32 * P32 z) { f32 l = sqrtf(*x * *x + *y * *y + *z * *z); f32 inv; if (l > 0.001f) { inv = 1.0f / l; *x = *x * inv; *y = *y * inv; *z = *z * inv; } else { *x = 0; *y = 0; *z = 1.0f; } }

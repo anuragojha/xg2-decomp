@@ -1,0 +1,5 @@
+# shell scripts keep LF line endings in every checkout (bash can't run them with CRLF), Windows included
+*.sh text eol=lf
+# the AppImage's start script and menu entry (tools/package.py packs them as they are)
+port/appimage/AppRun text eol=lf
+port/appimage/*.desktop text eol=lf

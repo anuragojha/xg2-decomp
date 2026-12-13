@@ -1,0 +1,3 @@
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
+#define CL(x) (0 >= MIN(x, 127) ? 0 : MIN(x, 127))
+typedef struct E52 { s32 (*P32 fn)(struct E52 *, s32, s32, u32, s32); s32 f4, f8, f12; u8 pad[36]; } E52; void func_8005CCE0(s32, f32, s32, s32, s32); s32 func_800D87EC(E52 * P32 e, s32 i, s32 * P32 m1, s32 * P32 m2, s32 * P32 m3, s32 dir) { u8 hit = 0; u32 bit; E52 *it; s32 r, t; if (*m1 != 0) { bit = 1; it = (E52 *)(i * sizeof(E52) + (s32)e); for (; bit <= 0xEFFFF; bit *= 2) { if ((*m1 & bit) && (r = PC_FN(it->fn)(e, i, dir, bit, 0), (u32)(r - 1) < 4)) { if (r != 2 && r != 4) { t = (it->f4 + it->f12 / 2) * 63 / 320; func_8005CCE0(25, 1.0f, 0x10000, CL(t + 32), 32); } *m1 &= ~bit; *m2 &= ~bit; *m3 &= ~bit; if ((u32)(r - 1) < 2) return 1; hit = 1; } } } return hit ? 3 : 0; }

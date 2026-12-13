@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4, f8; } P; P *P32 func_800ABD08(); void *P32 func_8004D4A8(); void func_800619B0(); void *P32 func_800ABDD4(s32 a0) { s32 src; P *p = func_800ABD08(a0, &src); void *d = func_8004D4A8(p->f4); func_800619B0(d, src, p->f4); return d; }

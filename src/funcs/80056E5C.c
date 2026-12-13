@@ -1,0 +1,1 @@
+void func_80056E5C(f32 * P32 m, PC_PARAM_AS(s32, f32, x), PC_PARAM_AS(s32, f32, y), PC_PARAM_AS(s32, f32, z)) { PC_PARAM_BITS(s32, f32, x) PC_PARAM_BITS(s32, f32, y) PC_PARAM_BITS(s32, f32, z) s32 *i=(s32*)m; i[0]=x;i[1]=0;i[2]=0;i[3]=0;i[4]=0;i[5]=y;i[6]=0;i[7]=0;i[8]=0;i[9]=0;i[10]=z;i[11]=0;i[12]=0;i[13]=0;i[14]=0; m[15]=1.0f; }

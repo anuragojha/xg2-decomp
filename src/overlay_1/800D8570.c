@@ -1,0 +1,1 @@
+typedef struct { u8 pad[12]; s32 a, b, c, d; } E; extern u8 D_800E40F8[]; extern u16 D_800E410C; extern s32 D_800E6DE4; s32 func_8006216C(); E *P32 func_800639B0(); void func_800D8570(void) { E *p; s32 i; if (func_8006216C(D_800E40F8) != 0 && D_800E410C != 0) { p = func_800639B0(D_800E410C); for (i = 0; i < D_800E6DE4; i++) { p->a = -1; p->b = 0; p->c = 0; p->d = 0; } } }

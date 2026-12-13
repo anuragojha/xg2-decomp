@@ -1,0 +1,1 @@
+extern u8 D_80173CC0[], D_800968C8[]; void func_80065224(); void func_80066574(); void func_80065274(); void func_8009FE80(s32 a0, s32 a1) { func_80065224(D_80173CC0); func_80066574(D_80173CC0, D_800968C8, 32, a1 * 12 + 32, 320, 240, 5, 0xFFFFFF, a0); func_80065274(D_80173CC0); }

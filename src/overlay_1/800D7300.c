@@ -1,0 +1,1 @@
+extern u16 *P32 D_800E6DE8; extern u8 *P32 D_800E6DEC; s32 func_800D7300(void) { u16 *p = D_800E6DE8; u8 *q; s32 c; if (p != 0) { c = *p++; if (c != 0) { D_800E6DE8 = p; return c; } } else { q = D_800E6DEC; c = *q++; if (c != 0) goto st; } return 0; st: D_800E6DEC = q; return c; }

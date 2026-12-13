@@ -1,0 +1,1 @@
+void func_800D4418(s32 n, s32 i, s32 * P32 cnt, s32 * P32 list, s32 * P32 out) { s32 d; if (i < n) { list[*cnt] = i; (*cnt)++; if (out != 0) *out = -1; } else { d = i - n; func_800D4418(n, d * 2, cnt, list, 0); func_800D4418(n, d * 2 | 1, cnt, list, 0); if (out != 0) *out = d; } }

@@ -1,0 +1,1 @@
+typedef struct { u8 pad[736]; s32 f736; s32 n; s16 q[8]; } O; s32 func_800F28E8(O * P32 o) { s32 i; if (o->n == 6) return 0; for (i = o->n; i > 0; i--) o->q[i] = o->q[i - 1]; o->q[0] = -1; o->n++; o->f736++; return 1; }

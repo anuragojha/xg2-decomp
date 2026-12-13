@@ -1,0 +1,1 @@
+void func_8009F20C(f32 *, f32 *, f32 *, f32 *, f32, f32); void func_8009F3DC(f32 * P32 a, f32 * P32 p0, f32 * P32 p1, f32 * P32 p2, f32 s0, f32 s1, f32 s2, f32 s3, f32 * P32 out) { out[0] = p0[0]; out[1] = p0[1]; out[2] = p0[2]; out[9] = p1[0]; out[10] = p1[1]; out[11] = p1[2]; func_8009F20C(out + 3, a, p0, p1, s0, s1); func_8009F20C(out + 6, p2, p1, p0, s2, 1.0f - s3); }

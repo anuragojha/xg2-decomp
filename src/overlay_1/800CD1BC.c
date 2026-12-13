@@ -1,0 +1,1 @@
+typedef struct { s32 f0; } V; typedef struct { s32 f0; V *P32 p; } P; s32 func_800CD188(); s32 func_800CD1BC(P * P32 a, P * P32 b) { s32 x = a->p->f0; s32 y = b->p->f0; if (x < y) { return 1; } if (y < x) { return -1; } return func_800CD188(a, b); }

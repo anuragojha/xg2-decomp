@@ -1,0 +1,1 @@
+typedef struct { s32 a; s32 b; s32 c; s32 d; } E16; extern E16 D_8004B7B0[]; s32 *P32 func_8004D7A0(); extern u8 D_8004B8A0[]; extern s32 D_80173C70; void func_8004E5F0(s32 i, s32 * P32 dst) { E16 *t; s32 v; if (i >= 13) { if (D_80173C70 == 0) { D_80173C70 = *func_8004D7A0(D_8004B8A0); } } t = D_8004B7B0; v = *func_8004D7A0(t + i); dst[403] = 0; dst[3] = v; }

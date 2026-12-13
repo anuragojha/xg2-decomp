@@ -1,0 +1,1 @@
+typedef struct { u8 pad[32]; u16 *P32 nodes; } T; void func_800ED918(T *, u16 *); f32 func_800ED814(T *, u16); void func_800EDF74(T * P32 t, u16 * P32 n) { if (*n & 0x8000) { func_800ED918(t, n); return; } n = &t->nodes[*n]; if (func_800ED814(t, *n) >= 0.0f) func_800EDF74(t, n + 1); else func_800EDF74(t, n + 2); }

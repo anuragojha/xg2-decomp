@@ -1,0 +1,1 @@
+typedef struct { u8 pad[36]; s16 h24; } X; typedef struct { u8 pad[8]; X *P32 x; } Y; extern Y *P32 D_8017CCB8; s32 func_800EEC2C(s32 a0, s32 a1, s32 a2, s32 n) { if (++n == D_8017CCB8->x->h24 + 1) { n = 1; } return n; }

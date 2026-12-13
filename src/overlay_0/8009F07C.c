@@ -1,0 +1,1 @@
+f32 func_8009F07C(f32 t, f32 * P32 p) { f32 q[4]; s32 i, j; for (j = 0; j < 4; j++) { q[j] = *p; p += 3; } for (i = 0; i < 3; i++) for (j = 0; j < 3 - i; j++) q[j] = (1.0f - t) * q[j] + t * q[j + 1]; return q[0]; }

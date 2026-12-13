@@ -1,0 +1,1 @@
+f32 func_8014883C(f32 t, f32 p0, f32 p1, f32 p2, f32 p3) { f32 p[4]; s32 i, j; p[0] = p0; p[1] = p1; p[2] = p2; p[3] = p3; for (i = 0; i < 3; i++) for (j = 0; j < 3 - i; j++) p[j] = (1.0f - t) * p[j] + t * p[j + 1]; return p[0]; }

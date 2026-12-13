@@ -1,0 +1,1 @@
+typedef struct { u8 *P32 p; s32 pad; s32 w; s32 pad2; } Ch; extern s32 D_80182EA4, D_80182E88; s32 func_80065B44(Ch * P32 a, s16 from, s16 to) { s32 w = 0; s32 i; for (i = from; i < to; i++) { if (a[i].p != 0) { w += (u32)(*a[i].p * a[i].w) >> 16; } else { w += 6 + D_80182EA4 / 4; } if (i < to - 1) { w += D_80182E88; } } return w; }

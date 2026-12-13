@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4, f8, fC, f10, f14; } E24; extern E24 D_8018D340[]; extern s32 D_80173C28; void func_8009B8DC(s32 a0) { s32 i; if (D_80173C28 == 1) { for (i = 0; i < 6; i++) { if (D_8018D340[i].f4 == a0) { D_8018D340[i].f10 = 1; D_8018D340[i].f4 = 0; return; } } } }

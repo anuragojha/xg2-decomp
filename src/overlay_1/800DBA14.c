@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4, f8, f12; u8 pad[12]; s32 f28; u8 pad2[6]; u16 h38; } O; void func_800DBA14(O * P32 o, s32 a1, s32 a2) { if (a1 == 0) { if (a2 == 0) { o->h38 |= 6; return; } a1 = 185; } else if (a1 == 75) { o->h38 |= 6; return; } o->f28 = a1; o->f4 = 0; o->f12 = 320; o->h38 &= ~6; }

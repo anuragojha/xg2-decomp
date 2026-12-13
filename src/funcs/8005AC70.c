@@ -1,0 +1,4 @@
+typedef struct { s32 f0, f4, bank, pos, end, f14; } DC; extern u8 D_80190000[]; void func_8005AA64(); void func_8005AA98(); void func_8005AB28();
+
+static inline u8 rd(DC *c) { if (c->pos >= (u32)c->end) func_8005AA98(c); return D_80190000[c->pos++ + (c->bank << 10)]; }
+void func_8005AC70(s32 src, u8 * P32 dst, s32 size, s32 csize) { u8 text[4096 + 18 - 1]; DC c; s32 i, j, k, r, cnt, flags; u8 *p; s32 ch; s32 z; func_8005AA64(&c, src, csize); z = 4077; p = text + z; for (; z >= 0; z--) { *p-- = 0; } flags = 0; r = 4078; cnt = 0; while (cnt < size) { flags >>= 1; if ((flags & 256) == 0) { flags = rd(&c) | 0xFF00; } if (flags & 1) { ch = rd(&c); text[r++] = ch; r &= 4095; cnt++; *dst++ = ch; } else { i = rd(&c); j = rd(&c); i |= (j & 0xF0) << 4; j = (j & 0x0F) + 2; for (k = 0; k <= j; k++) { ch = text[(i + k) & 4095]; text[r++] = ch; r &= 4095; cnt++; *dst++ = ch; } } } func_8005AB28(); }

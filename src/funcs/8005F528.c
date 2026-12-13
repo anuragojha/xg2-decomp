@@ -1,0 +1,1 @@
+typedef struct { u8 pad[16]; s32 a, b, c, d; u8 pad2[16]; } E48; extern E48 D_80181588[]; extern s32 D_80181648; void func_8005CE14(); void func_8005F528(void) { s32 i; for (i = 0; i < D_80181648; i++) { func_8005CE14(D_80181588[i].a); func_8005CE14(D_80181588[i].b); func_8005CE14(D_80181588[i].c); func_8005CE14(D_80181588[i].d); } }

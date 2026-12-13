@@ -1,0 +1,1 @@
+void func_80063A3C(); s32 *P32 func_800DA87C(s32 a0, s32 * P32 b) { s32 *p; s32 *q; func_80063A3C(a0, b); for (p = b; *p != 0; p++) { *p = (*p & 0xFFFFFF) + (s32)b; q = (s32 *)PC_ADDR(*p); q[2] = 0xDB060014; q[3] = (s32)b; } return b; }

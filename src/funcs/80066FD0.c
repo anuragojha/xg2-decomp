@@ -1,0 +1,1 @@
+s32 func_80066FD0(u32 a0, s32 a1) { s32 b = 0; switch (a0) { case 0: b = 172; break; case 1: b = 175; break; case 2: b = 190; break; case 3: b = 193; break; case 4: b = 196; break; case 5: b = 199; break; case 6: b = 178; break; case 7: b = 181; break; case 8: b = 184; break; case 9: b = 187; break; case 10: b = 202; break; case 11: b = 205; break; } return b + a1 % 3; }

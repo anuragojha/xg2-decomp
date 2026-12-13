@@ -1,0 +1,1 @@
+extern u8 D_800E4140[]; extern u16 D_800E6E26; extern s32 D_80092CC4, D_800E421C; void func_800D8780(); void func_80063878(); void func_800DBB74(s32 a) { func_800D8780(D_800E4140, a); func_80063878(D_800E6E26); D_80092CC4 = D_800E421C; }

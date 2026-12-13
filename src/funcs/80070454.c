@@ -1,0 +1,2 @@
+s32 func_80070268(); void func_80070454(u8 * P32 src, u16 * P32 dst) { s32 i; u16 *p; for (i = 0; i < 16; i++) { dst[i] = func_80070268(src[i]); } dst[i] = 0; if (dst[0] != 0) { for (i = 0; dst[i] != 0; i++) { if (dst[i] == 126) { dst[0] = 79; dst[1] = 84; dst[2] = 72; dst[3] = 69; dst[4] = 82; dst[5] = 32; dst[6] = 71; dst[7] = 65; dst[8] = 77; dst[9] = 69; dst[10] = 46; dst[11] = 0; dst[12] = 0; dst[13] = 0; dst[14] = 0; dst[15] = 0; dst[16] = 0; return; } } } }
+

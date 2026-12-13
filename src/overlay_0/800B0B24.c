@@ -1,0 +1,1 @@
+s32 func_800B0B24(u8 * P32 p, s32 n, s32 lim, s32 * P32 sum, s32 * P32 last) { s32 i = 0; s32 s = 0; while (n != 0) { s += *p; if (lim < s) { break; } n--; i++; p++; } *sum = s; *last = s - *p; return i; }

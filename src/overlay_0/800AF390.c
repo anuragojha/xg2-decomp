@@ -1,0 +1,1 @@
+typedef struct { s16 m[9]; s16 pad; s32 t[3]; } M; void func_800AF390(M * P32 m, s32 * P32 v) { m->m[0] = m->m[4] = m->m[8] = 4096; m->m[1] = m->m[2] = m->m[3] = m->m[5] = m->m[6] = m->m[7] = 0; if (v != 0) { m->t[0] = v[0]; m->t[1] = v[1]; m->t[2] = v[2]; } else { m->t[0] = m->t[1] = m->t[2] = 0; } }

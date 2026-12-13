@@ -1,0 +1,1 @@
+typedef struct { s32 f0, f4, f8, f12, f16, f20; } O; s32 func_800D73C4(O *, s32, s32, s32 *); void func_800D7C0C(O * P32 o, s32 v) { s32 r; s32 flag; o->f12 = v; if (v >= o->f8) o->f12 = 0; o->f16 = 0; r = func_800D73C4(o, 0, 255, &flag); if (r > 240 || flag != 0) { o->f16 = r; o->f20 = 600; } else { o->f20 = 300; } }

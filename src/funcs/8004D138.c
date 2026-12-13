@@ -1,0 +1,1 @@
+typedef struct { s32 w[6]; } IOM; extern u8 D_8016DF70[]; void func_8007BC28(); void func_8008E518(); void func_8007CD08(); void func_8007BA98(); void func_8004D138(s32 dev, void * P32 dst, s32 size) { IOM mb; s32 m; func_8007BC28(dst, size); func_8008E518(&mb, 0, 0, dev, dst, size, D_8016DF70); func_8007CD08(D_8016DF70, &m, 1); func_8007BA98(dst, size); }

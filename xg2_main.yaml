@@ -1,0 +1,24 @@
+# splat config for the decompressed main code block (extracted/code_main.bin).
+# UNTESTED: written without splat available. Run: splat split xg2_main.yaml
+name: Extreme-G 2 main code
+sha1: 583997292d1c5d0fef0f47d8bcc3abf55a2c9980
+options:
+  basename: xg2_main
+  target_path: extracted/code_main.bin
+  base_path: .
+  platform: n64
+  compiler: GCC          # TODO: unconfirmed, identify the real compiler
+  asm_path: asm
+  src_path: src
+  build_path: build
+  symbol_addrs_path: symbol_addrs.txt
+  ld_script_path: xg2_main.ld
+  find_file_boundaries: False
+segments:
+  - name: main
+    type: code
+    start: 0x0
+    vram: 0x8004BA20
+    subsegments:
+      - [0x0, asm]
+  - [0x4AB20]

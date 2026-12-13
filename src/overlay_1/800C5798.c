@@ -1,0 +1,1 @@
+f32 fabsf(f32); f32 func_800C541C(f32, s32); s32 func_800C5798(f32 * P32 speed, f32 * P32 ang, f32 target, s32 dt) { *speed += dt * 1.5f; *ang = func_800C541C(*ang + *speed, 360); return fabsf(*ang - target) <= fabsf(*speed) * 1.1f; }

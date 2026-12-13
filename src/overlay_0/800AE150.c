@@ -1,0 +1,1 @@
+extern s32 D_80184580; extern s32 *P32 D_8018D884; extern u16 D_800B3A20; u16 func_80063730(); s32 func_800639B0(); void func_800619B0(); void func_800AE150(void) { if (D_80184580 != 1 || D_8018D884[1] == 0) { D_800B3A20 = 0; } else { D_800B3A20 = func_80063730(5800); func_800619B0(func_800639B0(D_800B3A20), D_8018D884, 5800); } }

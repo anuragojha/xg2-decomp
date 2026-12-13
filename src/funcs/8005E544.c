@@ -1,0 +1,1 @@
+s32 func_8005E45C(f32, f32, f32, s32 *, s32 *); s32 func_8005CCE0(s32, f32, s32, s32, s32); void func_8005E544(s32 a0, f32 x, f32 y, f32 z, s32 vol) { s32 r = 0; if (func_8005E45C(x, y, z, &vol, &r) != 0) { func_8005CCE0(a0, 1.0f, vol, 64, 0); } }

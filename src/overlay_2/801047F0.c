@@ -1,0 +1,1 @@
+typedef struct { u8 pad[676]; s32 f676; u8 pad2[424]; s32 f1104; u8 pad3[8]; s32 f1116; } O; extern s32 D_80091E74; void func_801045E4(s32 t, s32 x, s32 y); void func_801047F0(O * P32 o, s32 x, s32 y) { if (o->f676 >= 0) { func_801045E4(o->f1104 != 0 ? o->f1116 : D_80091E74 - o->f676, x, y); } }

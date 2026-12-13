@@ -1,0 +1,1 @@
+extern s32 D_80090CF8, D_80090D10; void func_8004D344(void) { D_80090CF8 = D_80090D10; }

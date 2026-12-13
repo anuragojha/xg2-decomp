@@ -1,0 +1,4 @@
+f32 func_800C541C(f32, s32); float fabsf(float); 
+#define MIN(a, b) ((a) <= (b) ? (a) : (b))
+#define CLAMP(x, lo, hi) (MIN(x, hi) <= (lo) ? (lo) : MIN(x, hi))
+void func_800C549C(f32 * P32 spd, f32 * P32 ang, f32 target, s32 dir) { f32 d; if (dir > 0) *spd *= 0.96f; else if (dir < 0) *spd *= 0.87f; else *spd *= 0.9f; if (CLAMP(*spd, -0.0001f, 0.0001f) == *spd) *spd = 0.0f; *ang += *spd; *ang = func_800C541C(*ang, 360); d = *ang - target; while (d > 180.0f) d -= 360.0f; while (d < -180.0f) d += 360.0f; if (d > 0.0f) { *spd -= fabsf(d) * (1.0f / 256); *ang -= fabsf(d) * (1.0f / 256); } else { *spd += fabsf(d) * (1.0f / 256); *ang += fabsf(d) * (1.0f / 256); } if (fabsf(d) < 0.1f && fabsf(*spd) < 0.01f) { *spd = 0.0f; *ang = target; } if (*ang < 0.0f) *ang += 360.0f; if (*ang >= 360.0f) *ang -= 360.0f; }

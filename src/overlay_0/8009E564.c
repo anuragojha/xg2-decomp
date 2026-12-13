@@ -1,0 +1,1 @@
+typedef struct { u8 pad[4]; s16 h4; } T; void func_8009E564(T *P32 * P32 a, s32 n) { s32 sorted, i; T *t; do { sorted = 1; for (i = 0; i < n - 1; i++) { if (a[i]->h4 > a[i + 1]->h4) { t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; sorted = 0; } } } while (!sorted); }

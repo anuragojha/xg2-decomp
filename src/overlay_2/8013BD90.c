@@ -1,0 +1,1 @@
+typedef struct { s32 m[16]; } M64; typedef struct { u8 pad[96]; M64 a; M64 b; M64 c; M64 d; } X; typedef struct { u8 pad[8]; X *P32 x; } P; typedef struct L { struct L *P32 next; u8 pad[128]; P *P32 p; } L; extern L *P32 D_80174BF8; void func_8013BD90(void) { L *l; for (l = D_80174BF8; l != 0; l = l->next) { l->p->x->d = l->p->x->a; } }

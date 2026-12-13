@@ -1,0 +1,120 @@
+# tools/equiv.py --pins --save: pinned drafts vs the original code (see the tool's help)
+8004DC24 DIFF   cover  90%  trial 4: call func_8007BCA8 at 8004E060: memory differs:
+      0000001C: original 006002EC, draft FEEA02EC
+8004F4AC SAME   cover  86%  
+800503F8 UNSURE cover  25%  
+800521BC SAME   cover 100%  
+80052F5C SAME   cover  91%  
+800541C0 UNSURE cover   5%  
+8005566C UNSURE cover  54%  
+8005B224 SAME   cover  91%  
+8005B864 SAME   cover  31%  
+8005D178 SAME   cover  19%  
+8005E8AC SAME   cover  98%  
+8005FCB8 SAME   cover  34%  
+80065008 SAME   cover  97%  
+80066C44 SAME   cover 100%  
+800716E4 SAME   cover  69%  
+80072340 SAME   cover  56%  
+80072AD4 SAME   cover  70%  
+80072E00 SAME   cover  39%  
+80097F10 SAME   cover  29%  
+8009C054 SAME   cover 100%  trial 3 differs, but only after a pointer wrapped around (ignored): return: memory differs:
+      000000AC: original 80004E30, draft 80804E30
+      000000BC: original 0F400FC0, draft 0F0F0FC0
+      00000158: original 00000D90, draft 20000D90
+      00000168: original 04030000, draft 00FF0000
+      00000178: original 05040000, draft 00FF0000
+      000001CC: original 00000000, draft 80000000
+8009C424 SAME   cover 100%  
+8009D044 SAME   cover  90%  
+800A6F58 SAME   cover  23%  
+800A78E8 SAME   cover  89%  
+800AAFD0 SAME   cover  97%  
+800AC56C SAME   cover 100%  
+800AE674 SAME   cover 100%  
+800AF62C SAME   cover 100%  
+800AFE4C SAME   cover 100%  
+800B0B6C SAME   cover  65%  
+800B1558 SAME   cover   4%  
+800B9C88 SAME   cover  92%  
+800BA608 SAME   cover  14%  
+800BEBCC SAME   cover  18%  
+800BF7B8 SAME   cover  19%  
+800C0C24 SAME   cover  12%  
+800C3A44 SAME   cover  89%  
+800C5C9C SAME   cover  35%  
+800C6EB8 SAME   cover  81%  
+800CD200 SAME   cover  53%  
+800D1454 SAME   cover  40%  
+800D64CC SAME   cover  27%  
+800D9EB0 SAME   cover  64%  
+800DC51C SAME   cover  87%  
+800EB768 SAME   cover  99%  
+800EC8A4 SAME   cover  70%  
+800ED42C SAME   cover  82%  
+800EED34 SAME   cover  52%  
+800EF40C SAME   cover  50%  
+800EFF00 SAME   cover 100%  
+800F0600 SAME   cover  98%  
+800F2C30 SAME   cover  81%  
+800F3938 SAME   cover  14%  
+800F3F74 SAME   cover  73%  
+800F8088 SAME   cover  60%  
+800F9C98 SAME   cover  96%  trial 36 differs, but only after a pointer wrapped around (ignored): call func_80056788 at 800FA1D4: memory differs:
+      6B8F5F70: original 7F800000, draft BF1A7736
+      6B8F5F74: original FF800000, draft C36A4000
+      6B8F5F78: original FF800000, draft 80228F08
+      6D79F934: original 7F800000, draft A203A359
+      6D79F938: original FF800000, draft C331A000
+      6D79F93C: original FF800000, draft 42A6A000
+800FE988 SAME   cover  50%  
+801029D4 SAME   cover 100%  
+80102B74 SAME   cover 100%  
+80105728 SAME   cover  33%  
+8010618C SAME   cover  99%  
+801067F4 SAME   cover  99%  
+8010725C SAME   cover  87%  
+80108428 SAME   cover  91%  
+8010AAC8 SAME   cover  38%  
+8010C1EC SAME   cover   9%  
+8010D09C SAME   cover  62%  
+801107AC SAME   cover  87%  
+80111E80 SAME   cover 100%  
+8011C100 SAME   cover  98%  
+801206E0 SAME   cover  98%  
+80125688 SAME   cover  99%  
+80126450 SAME   cover  78%  
+80126C40 SAME   cover  90%  
+80127918 SAME   cover  96%  
+80128704 SAME   cover  22%  
+80129268 DIFF   cover  98%  trial 3: event 41: call func_80058294 at 80129C94: arguments differ: original (a0=<stack>, a1=43EC4000, a2=6DE52E50, a3=435C0000, sp+16=26DAE0E2, sp+20=A6EDC5C1, sp+24=A6AF4C25), draft (a0=<stack>, a1=43EC4000, a2=6DE52E50, a3=435C0000, sp+16=26DAE0E3, sp+20=A6EDC5C2, sp+24=A6AF4C26)
+8012CA04 SAME   cover 100%  
+8012E408 SAME   cover  21%  
+80131BF0 SAME   cover 100%  
+80131E08 SAME   cover 100%  
+80134C30 SAME   cover  58%  
+80137228 SAME   cover  94%  
+80138620 SAME   cover  85%  trial 21 differs, but only after a pointer wrapped around (ignored): return: memory differs:
+      0000005C: original FFFFFFFF, draft FFFFEA00
+      0000006C: original FFFFFFFF, draft FFFF5C00
+8013D7E0 SAME   cover  67%  
+8013EDDC SAME   cover  95%  
+8013F3BC SAME   cover  93%  
+801415E0 DIFF   cover  88%  trial 54: call func_800FE714 at 80141E94: memory differs:
+      D06ABE58: original 80412EF0, draft 80412EF4
+      D06ABE64: original 8040D094, draft 8040D098
+      D06ABE70: original 8001A32D, draft 8001A331
+      D06ABE7C: original 8001A329, draft 8001A32D
+      D06ABED8: original 8026F894, draft 8026F898
+      D06ABEF0: original 802821B4, draft 802821B8
+80145DD0 SAME   cover  95%  
+801488D0 DIFF   cover  94%  trial 1: call func_80058940 at 80148D3C: memory differs:
+      806001EC: original 00F55B38, draft 00F55C5E
+      806001F0: original 1B106865, draft 1B11B571
+      80600210: original 803D10C0, draft 803D0E74
+      80600214: original 98268638, draft 00000005
+801491B0 SAME   cover  27%  
+8014A97C SAME   cover  96%  
+8014B768 SAME   cover  75%  
+DIFF 4  SAME 88  UNSURE 3

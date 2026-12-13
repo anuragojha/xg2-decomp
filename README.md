@@ -281,9 +281,12 @@ cartridge disagree, we treat it as a bug in the port.
 
 ## Building from source
 
-Not yet supported for everyone: the build still needs files that are generated from the ROM on our side and
-are never published (the disassembly of the code not matched yet). A setup step that makes them from your own
-ROM, and a step-by-step guide, are planned next.
+The game builds from this repository on Windows and Linux with no ROM and no game files: see
+[docs/BUILDING.md](docs/BUILDING.md). The recorded races in `tests/replays/` check that your build plays exactly
+like the release.
+
+The byte-matching decompilation build compares the C against a disassembly of the ROM, which is never published.
+A setup step that makes it from your own ROM, and a guide to matching functions, are next.
 
 ## Reporting bugs and feedback
 

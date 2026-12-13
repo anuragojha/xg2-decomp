@@ -1,0 +1,1 @@
+typedef struct { s32 off, size, ptr; } R; extern R *P32 D_8018D828[20]; R *P32 func_800ABD08(s32 id, s32 * P32 out) { s32 i; R *b; for (i = 0; i < 20; i++) { id -= 0x10000; if ((u32)id <= 0xFFFF) { b = D_8018D828[i]; if (out != 0) *out = (s32)b + b[id].off; return &b[id]; } } return 0; }

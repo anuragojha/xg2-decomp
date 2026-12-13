@@ -1,0 +1,1 @@
+typedef struct E { s32 a, b; struct E *P32 next; } E; extern E D_80160658[]; extern E *P32 D_8014D648; void func_800ED3F8(void) { s32 i; for (i = 0; i < 1024; i++) { D_80160658[i].next = D_8014D648; D_8014D648 = &D_80160658[i]; } }

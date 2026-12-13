@@ -1,0 +1,1 @@
+typedef struct { u8 pad[12]; f32 x, y, z; } T; typedef struct { u8 pad[36]; T *P32 a36[16]; s32 a100[16]; s32 a164[16]; } S; extern S *P32 D_8018D7D0; void func_800A8930(f32 * P32 v, s32 i) { S *s = D_8018D7D0; T *t; if (i != -1 && s->a164[i] != 0 && s->a100[i] == 0) { t = s->a36[i]; t->x = v[0]; t->y = v[1]; t->z = v[2]; } }

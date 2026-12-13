@@ -1,0 +1,204 @@
+# port_pin.py promote: date, address, pin content hash, tools/equiv.py result, review note
+2026-12-07 800C6EB8 871e59b91506 SAME -
+2026-12-07 800EB768 0afaddcca8a2 SAME -
+2026-12-07 8014B768 0842a926774c SAME -
+2026-12-07 80097F10 e65dacc92635 SAME -
+2026-12-07 8004F4AC 3be9402a0478 SAME -
+2026-12-07 8013D7E0 3e9a7f2e87ae SAME -
+2026-12-07 800B0B6C 2cf16ed902f4 DIFF fixes the unset pointer p (b->d with no index table: equiv SAME at 60 trials). The one difference left at 300 trials: random inputs with hi == lo, where the N64 code traps on the integer division by zero (IDO's break 7) and the draft divides; on PC that division faults too, so both stop
+2026-12-07 8005E8AC 8cb566fb41f3 SAME -
+2026-12-07 800C3A44 6b4c316e2ac3 SAME -
+2026-12-07 80102B74 2d50923d0793 SAME -
+2026-12-07 80127918 de3017d40313 SAME -
+2026-12-07 80138620 cf68605c4ab9 DIFF fixes the merged tile-size commands (the N64 code sends tile 1's size, then its time-scrolled origin: two G_SETTILESIZE). What is left at 300 trials: q[2].z/q[3].z after func_80057B74(&n1, &n2, &x) - the harness models a stubbed callee's output only in stack words never written before, and the two frames reuse the slot under x.y/x.z differently; the real callee (cross product) writes all of x
+2026-12-07 80052F5C 7c3803de4334 SAME port-only: the 3-4 player matrix buffer moves from a static array to xg2_big_buffer (fixed address, testmode.cpp) so replay fingerprints stay build-independent; same size, zero-filled; no game logic change
+2026-12-07 800EC8A4 b7ef89ac727a SAME -
+2026-12-07 8005566C d7078630ff0c UNSURE PC-only change (TARGET_PC block): the gfx task's data_size is measured from the display list's real start in the port's big buffer (D_8017C8A8) plus the 0x58 header, as the N64 computes it; from v38 it was the distance between two unrelated PC buffers and changed with every build (replay tests). The N64 code equiv compiles is unchanged from the old pin; UNSURE is the main loop's low coverage (58%)
+2026-12-08 80128704 8ef7ce17b24b SAME PC byte-order fix (TARGET_PC block): the track-progress word's halves are swapped on PC, so the teleport pads looked up racers by lap number instead of track position and wrote the lap back into the progress half. N64 code unchanged
+2026-12-08 8010D09C fdfa235a5656 SAME PC byte-order fix (TARGET_PC block): kinds 5 and 16 read the caller's s32 fields at 0x24..0x34 by their N64 low halves; on PC that read the high halves (0), so those shots got track section 0, track nodes 0 and owner 0 and could not find their targets. N64 code unchanged
+2026-12-08 80052F5C 32b8f3ad8e7f SAME port-only (TARGET_PC block): one log line per race start (mode, track, layout, class, bikes) for bug reports; no game logic change
+2026-12-08 800EF40C 56cfac848888 SAME PC byte-order fix (TARGET_PC block): as 800EED34, the track light vertex colour in memory byte order. N64 code unchanged
+2026-12-08 800A78E8 59eb6885c007 SAME PC-only widescreen fix (TARGET_PC block): flare x moved out from the centre by xg2_wide_factor, and its texture rectangle not clipped at x 0 (left of the 4:3 area is on screen in widescreen); at 4:3 same output except unclipped negative x. N64 code unchanged
+2026-12-08 800EED34 1c2cc77156c7 SAME PC byte-order fix (TARGET_PC block): track light vertex colour built in memory byte order (r,g,b,0); as an N64 big-endian word on a little-endian PC red landed in alpha and the track never took the light's colour. N64 code unchanged
+2026-12-08 800A6F58 4ce51cf04521 SAME PC-only widescreen fix (TARGET_PC block): the flat 2D disc's x, taken from the widened 3D view, is moved out from the centre by xg2_wide_factor (1 at 4:3, so no change there). N64 code unchanged
+2026-12-08 8005566C b065c5a8f76c UNSURE PC-only fix (TARGET_PC block): the flare depth test reads xg2_flare_zbuf, filled from the graphics card's depth (port/src/flarez.cpp), instead of D_803DA400, which the port never draws into (moon/flares showed through walls). N64 code unchanged
+2026-12-08 8004F4AC d3081f9ba2e6 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800503F8 970cc7113612 UNSURE 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80052F5C 879e9308da3e SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800541C0 520436ef3245 UNSURE 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005566C 25f83c0cf4a1 UNSURE 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005B224 fe76bad2a826 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005B864 ef9d326f3c8b SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005D178 52bfe22d241e SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005E8AC de4a30449be5 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8005FCB8 ea997ac68eae SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80065008 d648777a7a08 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80066C44 5717650a2a0d SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80072E00 a7cecc4c40f1 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80097F10 b562f7dc3ff6 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8009C054 22d3664c5793 DIFF 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8009C424 c0a14f915fcd SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8009D044 c37490210569 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800A6F58 f471314d27ec SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800A78E8 bc8288a4f2dc SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800AAFD0 26842c117a62 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800AC56C 8dfdba51446c SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800AE674 6f1d52bb9fcd SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800B1558 526adcecbce0 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800BA608 303d3e667931 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800BE5A0 48c07b2d71f3 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800BF7B8 508504a0b290 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800C0C24 1177157cfa17 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800C3A44 93242af12d09 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800C5C9C 8e210bc4ac69 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800C6EB8 eb6a7181a6cb SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800CD200 6204ad7e7bc4 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800D1454 1a567ac1c43c SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800D64CC 133eb7062436 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800D7C84 01fdecc2a299 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800DC51C 7e6f25a8b574 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800EB768 a6011917279f SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800EC8A4 c831b91b2965 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800ED42C 0c9f8681c4ad SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800EED34 816286b127de SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800EF40C ecb42cd81517 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800F0600 ba236c9e3c96 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800F3938 5c51738a4f15 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800F3F74 26ee654e1381 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800F8088 89e8b2c179c4 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800F9C98 81fad35104fd SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 800FE988 eb48bb65d4ef SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80102B74 8eac3a1c87f3 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80105728 b0c363feba00 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8010618C 8b4169cfa5f1 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 801067F4 7d269d78b878 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8010725C 0e595c36ed6f SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80108428 7725a55d14c4 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8010AAC8 ce93694167f9 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8010C1EC b1494bd6261b SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8010D09C 6087155e18fe SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 801107AC bcbd86c87f92 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80111E80 1990562decd6 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8011C100 bfc0a5fa41d7 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 801206E0 87e1177b2f48 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80126450 813c4edcb2d8 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80126C40 108655d1485e SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80127918 c2c937d31d7b SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80128704 25e382ed0c77 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80129268 cbd14ceeb28a DIFF 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8012CA04 3f9484e90075 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8012E408 131105e1a431 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80137228 a005308afeac SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 80138620 ebd7709e97dd DIFF 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8013D7E0 0806b3def1bb SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8013EDDC 3712911843c1 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8013F3BC 5ffcdf6d18df SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 801415E0 4387cebb4c4e DIFF 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 801491B0 01092ba5a2b6 SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-08 8014B768 f2362d4622ab SAME 64-bit build marks only (P32 / PC_ADDR, include/common.h: nothing on the N64; the 32-bit PC build unchanged)
+2026-12-09 800541C0 72afcafba8d0 UNSURE PC_DEFINED(last = 0): the first race frame passed an unset local as the trackside-model animation time; 0 is the N64's value (fresh stack, 100(sp)); empty on the N64
+2026-12-09 8004DC24 d1d3ba720469 DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8004F4AC 5d4d724e4b62 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800503F8 9c5ef87540b6 UNSURE 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80052F5C 2d864b817fe9 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005566C 25f83c0cf4a1 UNSURE 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005B224 96d7b7d37f97 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005B864 ef9d326f3c8b SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005D178 52bfe22d241e SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005E8AC de4a30449be5 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8005FCB8 5b6e181fbf8a SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80065008 d648777a7a08 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80066C44 5717650a2a0d SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80072E00 a7cecc4c40f1 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8009C054 38fb08c5bfea DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8009C424 4388f071edcd SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8009D044 2ed1b3efadc8 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800A6F58 01bbe3c9dd5f SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800A78E8 8ae7a8b6151c SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800AAFD0 1f1459a3ebea SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800AC56C f5af15089343 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800AE674 6f1d52bb9fcd SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800AF62C 05b430b75615 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800AFE4C 42991ad81009 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800B0B6C fe2ee452f67c DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800B1558 a5ff658c2e5e SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800B9C88 68d3663d34da SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800BA608 a98346b47484 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800BE5A0 48c07b2d71f3 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800BEBCC a7499fa0c3c6 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800BF7B8 07dedaaabba6 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800C0C24 3ecbb1b02532 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800C3A44 c22c537a48ae SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800C5C9C fc3e3cd11262 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800C6EB8 bafd97021455 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800CD200 0fa5f5f6648e SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800D1454 1a567ac1c43c SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800D64CC 55cf625ebc48 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800D7C84 01fdecc2a299 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800DC51C ec7ff54eb4c8 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800EB768 e1f90b3ef8ce SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800EC8A4 30482a5b6307 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800ED42C 602ef384327d SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800EED34 7012af33722e SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800EF40C 6096658b0dee SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F0600 4c1c4a924280 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F2C30 3794fb397591 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F3938 a8f7749de140 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F3F74 277dc0c25e28 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F8088 c16772f2d462 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800F9C98 6ade873f96fe SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 800FE988 4955f9bf458a SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80102B74 8bd639001cb0 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80105728 4ff09b74b9e8 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8010618C 09af7411b9d3 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801067F4 6b46e54bfde6 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8010725C 12359fea6f95 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80108428 a3ddd8604b45 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8010AAC8 1170301bcfb4 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8010C1EC e14bdc21e2da SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8010D09C 129945c98808 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801107AC 3d68fb4d2ec1 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80111E80 8ada6fe15e4d SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8011C100 5c2ba1ebf47e SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801206E0 353bcb249dae SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80125688 9c26803f4d26 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80126450 2fc525b09cc2 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80126C40 adc5c591558d SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80127918 503926041759 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80128704 136ac3c34aa7 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80129268 0822ac416c55 DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8012CA04 a31833a731ae SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8012E408 16252b814181 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80131BF0 a217f6bceba3 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80131E08 5a0ac00ce66d SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80137228 637206870695 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80138620 890b51793981 DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8013D7E0 997257ce7e16 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8013EDDC c0a2cb9ef915 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8013F3BC be35e3bd70dc SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801415E0 f90fe2885548 DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801488D0 aea61de13404 DIFF 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 801491B0 b30cedfaa1c4 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 8014B768 b0bac8d5c7f8 SAME 64-bit build marks only (include/common.h: nothing on the N64; the 32-bit PC build's code unchanged)
+2026-12-09 80097F10 3b143b66d231 SAME 64-bit ABI: every caller passes two arguments (cam, init), so the function takes two; the 4-parameter form read two undefined argument slots and passed them on. func_80132C60 (matched) never reads its third parameter: 0 is passed. No behaviour change.
+2026-12-09 800AE674 9c7eeeb2f3b5 SAME PC only (PC_DEFINED): zero each stack matrix's pad halfword. Nothing writes it (800AFF68 writes m and t), and 800B08A0 copies whole matrices into D_8018F338, so each PC build copied its own stack leftovers into a global (the Clang check build and the 64-bit build differed in the race replay at read 7433). Never used as a value: no behaviour change.
+2026-12-10 800F8088 d3205f231cf8 SAME PC only (TARGET_PC): the look-ahead's node reads go through xg2_stray_view (port/src/assets.cpp), so a read of what is no node of the table returns the N64's bytes; checked against an emulator's RAM on all 12 tracks (tools/stray_check.py). The N64's code unchanged
+2026-12-10 80052F5C de33b9df603f SAME PC only (TARGET_PC): the N64's 0xFA00 bytes for the 3-4 player matrix buffer are still taken from the pool, unused, so the pool is laid out as the N64's (see 8004EC54); the buffer itself stays xg2_big_buffer. The N64's code unchanged
+2026-12-10 800503F8 7f08ccfb8741 UNSURE PC only (PC_HOOK, nothing on the N64): xg2_heap_kind names the loader's allocations that are not 32-bit words (texture headers, texture bytes, the 16-bit tables, vertices) for xg2_stray_view. UNSURE as before (too little of the loader runs in equiv); no game logic change
+2026-12-11 8005D178 b320aabd7558 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 8009D044 d225c56c47ce SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 800AF62C 919352780c72 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 800C0C24 2f534c14ed4e SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 800EB768 d557b0673257 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 80111E80 65b4cdcb5335 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 80125688 8c2568c9c9fa SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 80127918 f07bb2db4ef8 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 80128704 72fadb092cf1 SAME PC_DECL_AS/PC_NUM_AS only (tools/argwidth.py --fix, 12-11): small arguments passed in the definition's width on PC; the macros leave the N64 code as it was
+2026-12-11 800CD200 aaa77f80aacf SAME PC only (TARGET_PC): the two 'was a cheat entered?' checks read D_80092B8C through xg2_cheats_entered (port/src/menu.cpp), which gives 0 when the player chose Cheats > Save progress with cheats on (user's OK for this file, 12-11); the N64 code is as it was
+2026-12-12 800503F8 839af07eb188 UNSURE PC only (TARGET_PC): this file's reads of the cheats in force (D_80092B88) also see xg2_look_bits (port/src/menu.cpp), the look cheats chosen as Graphics options (user's go-ahead, 12-12); the N64 code is as it was
+2026-12-12 80097F10 c1aee002abc2 SAME PC only (TARGET_PC): this file's reads of the cheats in force (D_80092B88) also see xg2_look_bits (port/src/menu.cpp), the look cheats chosen as Graphics options (user's go-ahead, 12-12); the N64 code is as it was
+2026-12-12 80137228 aac4754b47c9 SAME bug fix: the camera blend used t^4 where the N64 uses t^5 (proven by the byte-exact match of 80137228 on master); one-line change, rest unchanged. equiv.py says SAME for both old and new because the race timer it reads is 0 in the data image, so t is 0 in every trial
+2026-12-12 800C5C9C da2206504e78 SAME bug fix: D_80092B64 = 0 is cleared every frame of the fade-in branch on the N64, not only once the fade reaches 255 (proven by the byte-exact match of 800C5C9C on master); one statement moved out of the if. equiv.py SAME, coverage 35% (the fade branch is not reached with random inputs)
+2026-12-12 80097F10 d67bbaf45552 SAME PC only (TARGET_PC): Advanced > Race camera: Modern (port/src/menu.cpp, user's design 12-12): no look-ahead, eye set behind the bike each tick instead of the spring, heading smoothed (xg2_modern_dir), extra zoom range (xg2_cam_extra); off in replay tests and while paused (D_80174C10)
+2026-12-12 80097F10 9729e456747a SAME PC only (TARGET_PC): Advanced > Race Camera: Improved replaces Modern (user 12-12: Modern too rigid). N64 spring and look-ahead kept; after the spring, the sideways part of the eye's lag (and its velocity) pulled back each tick, the lag behind trimmed with zoom; extra zoom range (xg2_cam_extra); off in replay tests and while paused
+2026-12-12 80097F10 0ddd9bdd3031 SAME PC only (TARGET_PC): SkylineDrop camera sliders (user 12-12): Side Pull / Zoomed-Out Follow scale the sideways pull and zoomed-out trim (defaults = as before), Track Look-Ahead scales the N64's look-ahead blend (default 100 = N64); look-ahead scale and extra zoom also while paused so pausing doesn't move the view

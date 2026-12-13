@@ -1,0 +1,1 @@
+void func_800C5700(s32 * P32 a0, f32 * P32 cur, f32 target, s32 wrap) { f32 d = target - *cur; if (wrap) { while (d < -180.0f) d += 360.0f; while (d > 180.0f) d -= 360.0f; } *cur += d * 0.083333336f; *a0 = 0; }

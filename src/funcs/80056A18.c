@@ -1,0 +1,1 @@
+void func_80056980(f32 *, f32); void func_800568E8(f32 *, f32); void func_80056850(f32 *, f32); void func_80056EA8(f32 *, f32 *, f32 *); void func_80056A18(f32 * P32 m, f32 x, f32 y, f32 z) { f32 t[16]; func_80056980(m, z); func_800568E8(t, y); func_80056EA8(t, m, m); func_80056850(t, x); func_80056EA8(t, m, m); }

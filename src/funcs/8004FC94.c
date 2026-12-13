@@ -1,0 +1,1 @@
+typedef struct N { struct N *P32 next; } N; extern N *P32 D_80174BF8; void func_8004FC94(void) { N *prev = 0; N *n = D_80174BF8; while (n != 0) { if (*(s32 *)PC_ADDR(*(s32 *)PC_ADDR((*(s32 *)PC_ADDR((*(s32 *)((u8 *)n + 132) + 8)) + 92))) == 99) { if (prev != 0) { prev->next = n->next; return; } D_80174BF8 = n->next; return; } prev = n; n = n->next; } }

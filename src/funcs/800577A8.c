@@ -1,0 +1,1 @@
+void func_800577A8(f32 * P32 m, f32 * P32 v, f32 * P32 out) { f32 t[4]; s32 i; f32 k; s32 w; for (i = 0; i < 4; i++) { t[i] = v[0] * m[i] + v[1] * m[4 + i] + v[2] * m[8 + i] + m[12 + i]; } k = 1e-05f; w = t[3]; if (w < 0) { w = -w; } if ((f32)w < k) { out[0] = out[1] = 0.0f; k = -100.0f; out[2] = k; } else { out[0] = t[0] / t[3]; out[1] = t[1] / t[3]; out[2] = t[2] / t[3]; } }
