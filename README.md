@@ -3,7 +3,7 @@
 **A decompilation and native port of Extreme-G 2 (N64)**
 
 <!-- badges:start -->
-![functions decompiled: 90.5%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/functions.svg) ![code decompiled: 68.8%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/code.svg) ![release: v1.0.0](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/port.svg) ![platforms: Windows | Linux | Steam Deck](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/platform.svg)
+![functions decompiled: 90.5%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/functions.svg) ![code decompiled: 68.8%](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/code.svg) ![release: v1.0.1](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/port.svg) ![platforms: Windows | Linux | Steam Deck](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/platform.svg)
 <!-- badges:end -->
 
 <a href="https://recomplauncher.com/game/xg2-decomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
@@ -24,7 +24,7 @@ there too.
 > music, and no Nintendo SDK files. The port reads everything from your own copy of the game when it starts.
 
 > [!NOTE]
-> **Version 1.0.0 is out** for **64-bit Windows, native Linux and the Steam Deck**. Download it from the
+> **Version 1.0.1 is out** for **64-bit Windows, native Linux and the Steam Deck**. Download it from the
 > Releases page, or install it with RecompLauncher (see Getting started below).
 
 ## Features
@@ -143,9 +143,9 @@ the game.
 
 | Platform | Status |
 | --- | --- |
-| Windows 10 / 11 (64-bit) | Released (1.0.0) |
-| Linux, native | Released (1.0.0): any 64-bit Linux from 2022 on (glibc 2.35) |
-| Steam Deck | Released (1.0.0): the native Linux build, tested on a real Deck, or the Windows build through Proton |
+| Windows 10 / 11 (64-bit) | Released (1.0.1) |
+| Linux, native | Released (1.0.1): any 64-bit Linux from 2022 on (glibc 2.35) |
+| Steam Deck | Released (1.0.1): the native Linux build, tested on a real Deck, or the Windows build through Proton |
 | macOS | Planned later |
 
 The Windows and Linux builds play the same game: the same recorded races give the same result on both, value
@@ -218,7 +218,7 @@ Found something? See [Reporting bugs and feedback](#reporting-bugs-and-feedback)
 | Overlay 1 (front end) | ![94.2%: 195 / 207](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_1_functions.svg) | ![66.8%: 108 / 163 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_1_code.svg) |
 | Overlay 2 (races) | ![87.0%: 308 / 354](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_2_functions.svg) | ![67.8%: 268 / 396 KB](https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/progress/overlay_2_code.svg) |
 
-*Matched* means the C compiles, with the game's original compiler, to exactly the bytes in the cartridge. The functions still to match are mostly the largest ones, so the code-size figure trails the function count. Until a function is matched, the port runs a working C draft of it. Libraries (the N64 SDK) are not counted. *Updated 12 December 2026.*
+*Matched* means the C compiles, with the game's original compiler, to exactly the bytes in the cartridge. The functions still to match are mostly the largest ones, so the code-size figure trails the function count. Until a function is matched, the port runs a working C draft of it. Libraries (the N64 SDK) are not counted. *Updated 13 December 2026.*
 <!-- progress:end -->
 
 ## How it works
