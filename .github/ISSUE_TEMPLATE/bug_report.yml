@@ -31,26 +31,20 @@ body:
     id: renderer
     attributes:
       label: Renderer
-      description: Options menu (Esc / F1) > Graphics > Renderer.
+      description: Options menu (Esc / F1) > Graphics > Renderer. Optional.
       options:
         - DirectX 11
         - OpenGL
         - Don't know
-    validations:
-      required: true
   - type: input
     id: system
     attributes:
       label: System and graphics card
-      description: Windows version, Linux distribution, or Steam Deck.
+      description: Windows version, Linux distribution, or Steam Deck. Optional.
       placeholder: "Windows 11, NVIDIA RTX 3060"
-    validations:
-      required: true
   - type: textarea
     id: log
     attributes:
-      label: Log file
+      label: Log file (optional, but it helps a lot)
       description: |
-        Drag xg2.log from the game's logs folder in here. Where that folder is: Windows and the Linux tarball, next to the game; the Linux AppImage (Steam Deck too), ~/.local/share/xg2/logs; RecompLauncher, recompdata/logs in the game's folder. After a crash, start the game once more and attach xg2-previous.log instead: that one holds the crash.
-    validations:
-      required: true
+        If you can, drag xg2.log from the game's logs folder in here. Where that folder is: Windows and the Linux tarball, next to the game; the Linux AppImage (Steam Deck too), ~/.local/share/xg2/logs; RecompLauncher, recompdata/logs in the game's folder. After a crash, start the game once more and attach xg2-previous.log instead: that one holds the crash. Can't find it? Post the bug anyway; we may ask for it later.
