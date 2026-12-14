@@ -927,7 +927,9 @@ namespace {
 const std::filesystem::path kRomCopy = std::filesystem::path("rom") / "xg2.z64";
 
 bool IsZipName(const std::string& path) {
-    std::string ext = std::filesystem::u8path(path).extension().string();
+    // (u8string: path::string() throws on Windows for a name the code page cannot hold)
+    auto u8 = std::filesystem::u8path(path).extension().u8string();
+    std::string ext(u8.begin(), u8.end());
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
     return ext == ".zip";
 }
@@ -1038,7 +1040,8 @@ std::string Xg2LoadRomData(const std::string& appDir, const std::string& romPath
     if (!romPathHint.empty()) candidates.push_back(std::filesystem::u8path(romPathHint));  // UTF-8 (the ROM picker)
     std::error_code ec;
     for (auto& e : std::filesystem::directory_iterator(appDir, ec)) {
-        auto ext = e.path().extension().string();
+        auto u8 = e.path().extension().u8string();  // (not string(): it throws for a name the code page can't hold)
+        std::string ext(u8.begin(), u8.end());
         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
         if (ext == ".z64" || ext == ".n64" || ext == ".v64") candidates.push_back(e.path());
     }

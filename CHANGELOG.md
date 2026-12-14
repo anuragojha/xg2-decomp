@@ -19,8 +19,16 @@ How this file is kept (not shown on GitHub):
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
 ### Changed
 - The Linux AppImage's icon is the red SkylineDrop icon, as on the store pages.
+
+### Fixed
+- Windows: the game no longer closes at start-up (a black window, then nothing) when your Downloads, Desktop or
+  Documents folder holds a file whose name has characters like Japanese text or emoji. It happened while the game
+  looked for your ROM; the save, PC music and PC sound file lists had the same problem.
+- Removed unneeded build information from the program and its crash logs.
 
 ## [1.0.0] - 2026-12-12
 
@@ -91,5 +99,6 @@ up to four players, with music, sound and saves.
   Mode), the controls stay on Steam's desktop layout (mouse and keyboard), so presses can arrive twice or as
   clicks. Add the game to Steam as a non-Steam game and start it from there, or quit Steam first.
 
-[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.0

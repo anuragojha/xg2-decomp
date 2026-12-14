@@ -76,8 +76,12 @@ std::string WavsDir() {
     fs::path at = Xg2PcMusicDir();
     for (int up = 0; up < 5 && !at.empty(); up++, at = at.parent_path()) {
         if (!fs::is_directory(at, ec)) continue;
-        for (auto& ent : fs::directory_iterator(at, ec))
-            if (ent.is_directory(ec) && Lower(ent.path().filename().string()) == "wavs") return ent.path().string();
+        for (auto& ent : fs::directory_iterator(at, ec)) {
+            try {
+                if (ent.is_directory(ec) && Lower(ent.path().filename().string()) == "wavs") return ent.path().string();
+            } catch (const std::system_error&) {  // Windows: a name the code page cannot hold (not ours)
+            }
+        }
         if (at == at.parent_path()) break;
     }
     return "";
@@ -170,7 +174,12 @@ void Load() {
     }
     std::map<std::string, std::string> files;  // (names as they are on disk: Linux tells case apart)
     std::error_code ec;
-    for (auto& ent : fs::directory_iterator(dir, ec)) files[Lower(ent.path().filename().string())] = ent.path().string();
+    for (auto& ent : fs::directory_iterator(dir, ec)) {
+        try {
+            files[Lower(ent.path().filename().string())] = ent.path().string();
+        } catch (const std::system_error&) {  // Windows: a name the code page cannot hold (not one of the WAVs)
+        }
+    }
     std::vector<int16_t> pc, n64;
     for (const Match& m : kMatches) {
         if (m.sound < 0 || m.sound >= sBank || sSound[m.sound] == nullptr || sHas[m.sound]) continue;

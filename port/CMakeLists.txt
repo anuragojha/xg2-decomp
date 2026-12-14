@@ -29,7 +29,17 @@ if(MSVC)
     # debug info in Release too, so crashes print function names (port/src/crash.cpp)
     add_compile_options("$<$<CONFIG:Release>:/Zi>")
     add_link_options("$<$<CONFIG:Release>:/DEBUG>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
-elseif(NOT WIN32)
+endif()
+# source file names written into the program (__FILE__: libultraship's log lines, asserts) start at the project
+# folder, not at the folder it was built in, which held the builder's user name (issue #4)
+get_filename_component(XG2_ROOT_DIR "${CMAKE_SOURCE_DIR}/.." ABSOLUTE)
+if(MSVC)
+    file(TO_NATIVE_PATH "${XG2_ROOT_DIR}" XG2_ROOT_NATIVE)
+    add_compile_options("/d1trimfile:${XG2_ROOT_NATIVE}")
+else()
+    add_compile_options("-ffile-prefix-map=${XG2_ROOT_DIR}/=")
+endif()
+if(NOT MSVC AND NOT WIN32)
     # Linux: clang 19 or newer. The 4-byte stored pointers are Microsoft's __ptr32, which GCC doesn't have and clang
     # has with -fms-extensions (docs/PORT_64BIT.md); PC_FN needs __typeof_unqual__ in C17 (clang 19)
     if(NOT CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_C_COMPILER_VERSION VERSION_LESS 19)
@@ -183,6 +193,10 @@ if(WIN32)
     # a windowed app: no console window beside the game (its output goes to logs/xg2.log, port/src/crash.cpp);
     # main() stays the entry point
     target_link_options(xg2 PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
+    # the exe names its PDB by file name only (xg2.pdb, found beside it), not by the build folder's full path,
+    # which held the builder's Windows user name (issue #4). (Not the usual %_PDB%: the Visual Studio generator
+    # passes its % signs on doubled, and the exe then named "%%%xg2.pdb%%%", which no debugger finds.)
+    target_link_options(xg2 PRIVATE "/PDBALTPATH:xg2.pdb")
 else()
     target_link_libraries(xg2 PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,xg2game>" ${CMAKE_DL_LIBS})
     # the port's own code shares the game's structures (P32: __ptr32, -fms-extensions). It was written for MSVC,

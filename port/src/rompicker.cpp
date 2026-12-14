@@ -33,9 +33,11 @@ std::string U8(const fs::path& p) {  // a path as UTF-8 in a plain string (C++20
     return std::string(s.begin(), s.end());
 }
 
-// a ROM file, or a .zip that looks like it holds this game (any other zip in Downloads would only be noise)
+// a ROM file, or a .zip that looks like it holds this game (any other zip in Downloads would only be noise).
+// The name as UTF-8: path::string() converts to the Windows code page and throws for a name it cannot hold
+// (Japanese, emoji...), which closed the game before the picker showed (one such file in Downloads was enough).
 bool IsRomName(const fs::path& p) {
-    std::string ext = p.extension().string(), stem = p.stem().string();
+    std::string ext = U8(p.extension()), stem = U8(p.stem());
     auto lower = [](std::string& s) {
         std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
     };

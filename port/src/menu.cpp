@@ -1891,10 +1891,13 @@ class Xg2Menu : public Ship::GuiWindow {
         std::vector<std::string> out;
         std::error_code ec;
         for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
-            auto ext = e.path().extension().string();
-            for (auto& c : ext) c = (char)std::tolower((unsigned char)c);
-            if (e.is_regular_file() && (ext == ".mpk" || ext == ".n64" || ext == ".pak" || ext == ".mpk1"))
-                out.push_back(e.path().filename().string());
+            try {
+                auto ext = e.path().extension().string();
+                for (auto& c : ext) c = (char)std::tolower((unsigned char)c);
+                if (e.is_regular_file() && (ext == ".mpk" || ext == ".n64" || ext == ".pak" || ext == ".mpk1"))
+                    out.push_back(e.path().filename().string());
+            } catch (const std::system_error&) {  // Windows: a name the code page cannot hold: left out
+            }
         }
         std::sort(out.rbegin(), out.rend());
         return out;

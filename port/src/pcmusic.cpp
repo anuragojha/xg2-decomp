@@ -300,7 +300,12 @@ void Scan(const std::string& dir, int set) {
     std::error_code ec;
     if (dir.empty() || !fs::is_directory(dir, ec)) return;
     for (auto& ent : fs::directory_iterator(dir, ec)) {  // (names as they are on disk: Linux tells case apart)
-        std::string name = ent.path().filename().string();
+        std::string name;
+        try {
+            name = ent.path().filename().string();
+        } catch (const std::system_error&) {  // Windows: a name the code page cannot hold (never a track's)
+            continue;
+        }
         std::string low = name;
         std::transform(low.begin(), low.end(), low.begin(), [](unsigned char c) { return (char)std::tolower(c); });
         int n = 0;

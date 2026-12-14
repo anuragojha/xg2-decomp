@@ -1565,7 +1565,12 @@ void PakBackup() {
     std::vector<std::string> all;
     std::error_code ec;
     for (const auto& e : std::filesystem::directory_iterator("saves/backups", ec)) {
-        const std::string n = e.path().filename().string();
+        std::string n;
+        try {
+            n = e.path().filename().string();
+        } catch (const std::system_error&) {  // Windows: a name the code page cannot hold (not a backup of ours)
+            continue;
+        }
         if (n.rfind("xg2-", 0) == 0 && n.size() > 4 && n.compare(n.size() - 4, 4, ".mpk") == 0) all.push_back(n);
     }
     std::sort(all.begin(), all.end());  // the names sort by date

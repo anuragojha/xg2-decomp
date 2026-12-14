@@ -40,6 +40,30 @@ extern "C" unsigned int D_80092B74;    // language code
 extern "C" int D_80168FB0, D_80092B84, D_80091E74;
 extern "C" unsigned short* P32* P32 D_80168FAC;
 
+// a source file as a crash report names it: inside the project, the path from the project folder
+// (port\src\romdata.cpp), so a player's log does not show the folder the release was built in (it held the
+// builder's Windows user name, issue #4). Elsewhere (the C++ library, Windows' own builds) a user folder's name is
+// left out too.
+static const char* XG2SourceName(const char* f) {
+    // everything of ours is under <project>\port\ (our code, libultraship, vcpkg's packages): from there on
+    const char* port = nullptr;
+    for (const char* p = f; *p; p++)
+        if ((*p == '\\' || *p == '/') && _strnicmp(p + 1, "port", 4) == 0 && (p[5] == '\\' || p[5] == '/')) {
+            port = p + 1;
+            break;
+        }
+    if (port) return port;
+    static thread_local char buf[512];
+    const char* u = nullptr;
+    for (const char* p = f; *p; p++)
+        if ((*p == '\\' || *p == '/') && _strnicmp(p + 1, "Users", 5) == 0 && (p[6] == '\\' || p[6] == '/')) u = p + 7;
+    if (!u) return f;
+    const char* rest = u;
+    while (*rest && *rest != '\\' && *rest != '/') rest++;
+    std::snprintf(buf, sizeof buf, "%.*s...%s", (int)(u - f), f, rest);
+    return buf;
+}
+
 static void XG2DumpCaptions() {
     __try {
         if (!D_80168FAC || D_80168FB0 <= 0 || D_80168FB0 > 400) return;
@@ -104,7 +128,7 @@ static LONG WINAPI XG2CrashFilter(EXCEPTION_POINTERS* ep) {
         DWORD ldisp = 0;
         const char* name = SymFromAddr(proc, frame.AddrPC.Offset, &disp, sym) ? sym->Name : "?";
         if (SymGetLineFromAddr64(proc, frame.AddrPC.Offset, &ldisp, &line)) {
-            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, line.FileName,
+            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, XG2SourceName(line.FileName),
                          line.LineNumber);
         } else {
             std::fprintf(stderr, "  #%02d %s+0x%llx\n", i, name, (unsigned long long)disp);
@@ -149,7 +173,7 @@ extern "C" LONG xg2_crash_stack(CONTEXT* ctx, int frames) {
         DWORD ldisp = 0;
         const char* name = SymFromAddr(proc, frame.AddrPC.Offset, &disp, sym) ? sym->Name : "?";
         if (SymGetLineFromAddr64(proc, frame.AddrPC.Offset, &ldisp, &line))
-            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, line.FileName,
+            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, XG2SourceName(line.FileName),
                          line.LineNumber);
         else
             std::fprintf(stderr, "  #%02d %s+0x%llx\n", i, name, (unsigned long long)disp);
@@ -195,7 +219,7 @@ static void XG2PrintStack(const char* why) {
         DWORD64 a = (DWORD64)(uintptr_t)frames[i];
         const char* name = SymFromAddr(proc, a, &disp, sym) ? sym->Name : "?";
         if (SymGetLineFromAddr64(proc, a, &ldisp, &line))
-            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, line.FileName, line.LineNumber);
+            std::fprintf(stderr, "  #%02d %s+0x%llx  %s:%lu\n", i, name, (unsigned long long)disp, XG2SourceName(line.FileName), line.LineNumber);
         else
             std::fprintf(stderr, "  #%02d %s+0x%llx  (%p)\n", i, name, (unsigned long long)disp, frames[i]);
     }

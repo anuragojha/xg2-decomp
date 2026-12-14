@@ -5,7 +5,8 @@ rem   port\build.bat            configure + build everything
 rem   port\build.bat game       build only the game C library (fast iteration on compile errors)
 rem The build never downloads anything. A new checkout first gets vcpkg (port\vcpkg) and libultraship's packages, once:
 rem   git clone https://github.com/microsoft/vcpkg port\vcpkg && port\vcpkg\bootstrap-vcpkg.bat
-rem   port\vcpkg\vcpkg install zlib bzip2 sdl3 glew libzip nlohmann-json tinyxml2 spdlog --triplet x64-windows-static
+rem   port\vcpkg\vcpkg install zlib bzip2 sdl3 glew libzip nlohmann-json tinyxml2 spdlog --triplet x64-windows-static --overlay-triplets=port\vcpkg-triplets
+rem (port\vcpkg-triplets: SDL3's source file names without the build folder's path, which held the user name)
 setlocal
 rem Visual Studio 2026 (any edition): VS if set, else the newest install vswhere knows
 if not defined VS (

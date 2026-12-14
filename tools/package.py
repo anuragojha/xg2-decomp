@@ -415,6 +415,21 @@ def linux_program(exe, manifest):
     return promised
 
 
+def home_name():
+    """the user name in the folder the release is built in (the folder after Users, on Windows or WSL, or after
+    home on Linux), or None"""
+    m = re.search(r"[\\/](?:Users|home)[\\/]([^\\/]+)[\\/]", os.path.abspath(ROOT), re.I)
+    return m.group(1) if m else None
+
+
+def scrub_home(name, data):
+    """xg2.pdb holds the build's object, library and compiler-setting paths, which start in the builder's home
+    folder: the name is replaced there by as many x's (the same length, so nothing in the file moves). A debugger
+    still finds functions and lines: it looks them up by address, not by these paths."""
+    pat = re.compile(rb"(?i)([\\/](?:Users|home)[\\/])" + re.escape(name.encode()) + rb"(?=[\\/])")
+    return pat.sub(lambda m: m.group(1) + b"x" * len(name), data)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--build", default=os.path.join(ROOT, "port", "build-linux") if LINUX
@@ -444,7 +459,10 @@ def main():
         app = None if a.no_appimage else appimage_parts()
     else:
         for f in ("xg2.exe", "xg2.pdb"):
-            files.append((f, open(os.path.join(a.build, f), "rb").read(), 0o644))
+            data = open(os.path.join(a.build, f), "rb").read()
+            if f == "xg2.pdb" and home_name():
+                data = scrub_home(home_name(), data)
+            files.append((f, data, 0o644))
         readme = (README_HEAD.format(version=ver, system="") + README_START_WINDOWS
                   + README_BODY.format(exe="xg2.exe", where="(started from RecompLauncher: in its recompdata "
                                        "folder instead)")).replace("\n", "\r\n")
@@ -496,6 +514,16 @@ def main():
     if bad:
         sys.exit("package: FAILED: %d runs of game data found; nothing written" % bad)
     print("package: no game data found")
+    # and nothing that names the builder: their home folder's name, anywhere in any file (as a word of its own, so
+    # a longer name that starts the same, such as the GitHub account in a link, is not counted)
+    who = home_name()
+    if who:
+        pat = re.compile(rb"(?i)" + re.escape(who.encode()) + rb"(?![A-Za-z0-9_])")
+        wide = re.compile(re.escape(who.encode("utf-16-le")), re.I)
+        found = [name for name, data, _ in scanned if pat.search(data) or wide.search(data)]
+        if found:
+            sys.exit("package: FAILED: the builder's user name is in %s; nothing written" % ", ".join(found))
+        print("package: no user name found")
 
     os.makedirs(a.out, exist_ok=True)
     # the GitHub release's description, pasted in when the release is made (not uploaded as a file)
