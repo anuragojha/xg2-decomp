@@ -19,6 +19,13 @@ How this file is kept (not shown on GitHub):
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
+### Fixed
+- Fixed a crash when pressing R on the bike select (Enter Name and the button layout).
+- The Keybinds menu now matches the button layout you set with R on the bike select, and rebinding an action there
+  changes the right button. A line under the list names the driver profile the layout comes from.
+
 ## [1.0.1] - 2026-12-13
 
 ### Changed
@@ -99,6 +106,7 @@ up to four players, with music, sound and saves.
   Mode), the controls stay on Steam's desktop layout (mouse and keyboard), so presses can arrive twice or as
   clicks. Add the game to Steam as a non-Steam game and start it from there, or quit Steam first.
 
-[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.2
 [1.0.1]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.0

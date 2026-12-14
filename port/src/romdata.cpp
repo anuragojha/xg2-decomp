@@ -364,10 +364,13 @@ void FixU16(uint8_t* p) {
 // overlay 1 menu nodes (passed to func_800C9138; layout from func_800C3A44):
 //   {fn; s32 f4, f8; entry *entries; s32 count; s32 f14[4]; u16 f24..f2E; s32 f30, f34, f38}  (60 bytes)
 //   entry {u32 value; u8 b[4]}  (8 bytes), count of them at `entries`
-const uint32_t kMenuNodes[] = { 0x800E1794, 0x800E1BB4, 0x800E1EF0, 0x800E3848, 0x800E38B4, 0x800E3908,
-                                0x800E3964, 0x800E39B8, 0x800E3A44, 0x800E3BBC, 0x800E3BF8, 0x800E3C34,
-                                0x800E3D28, 0x800E3D94, 0x800E3E00, 0x800E3F10, 0x800E3F5C, 0x800E3FA8,
-                                0x800E4010, 0x800E4064, 0x800E40B8 };
+// (800E1840: the driver/vehicle select's R menu, func_800BA608 -> handler 800BD958, 14 entries. Missing in 1.0.0
+// and 1.0.1: its title id 110 stayed big-endian, 0x6E000000, which func_80061894 passed on as a pointer, and
+// func_800C1594 crashed reading it (issue #5). A scan of overlay 1's data finds no other node shape missing.)
+const uint32_t kMenuNodes[] = { 0x800E1794, 0x800E1840, 0x800E1BB4, 0x800E1EF0, 0x800E3848, 0x800E38B4,
+                                0x800E3908, 0x800E3964, 0x800E39B8, 0x800E3A44, 0x800E3BBC, 0x800E3BF8,
+                                0x800E3C34, 0x800E3D28, 0x800E3D94, 0x800E3E00, 0x800E3F10, 0x800E3F5C,
+                                0x800E3FA8, 0x800E4010, 0x800E4064, 0x800E40B8 };
 void FixMenus(uint32_t lo, uint32_t hi) {
     for (uint32_t a : kMenuNodes) {
         if (a < lo || a >= hi) continue;

@@ -48,6 +48,7 @@ extern void (*gShipGuiBeforeNewFrame)();
 extern "C" int xg2_start_new_instance(void);  // port/src/crash.cpp
 extern "C" int xg2_test_mode(void);           // port/src/testmode.cpp: a replay test is running or recording
 extern "C" unsigned char D_80182EA8[];        // the game's state (its mode at 0x16D8; the volumes, below)
+extern "C" unsigned char D_800E4448[];        // the vehicle select's four player slots (120 bytes each)
 extern "C" unsigned char D_80184640[];        // the copy of it the game's options screen edits and saves
 extern "C" unsigned char D_80092B8C[];        // the game's cheats: the ones entered (the Cheats page, below),
 extern "C" unsigned char D_80092B88[];        // the ones in force,
@@ -1121,10 +1122,11 @@ class Xg2Menu : public Ship::GuiWindow {
         if (!c) return "";
         const std::string tail = "-SDLB" + std::to_string(button);
         std::string out;
+        const Action* acts = ActionsFor(0);
         for (int i = 0; i < kActionCount; i++) {
-            for (auto& [id, m] : MappingsOf(c, Actions()[i])) {
+            for (auto& [id, m] : MappingsOf(c, acts[i])) {
                 if (id.size() < tail.size() || id.compare(id.size() - tail.size(), tail.size(), tail) != 0) continue;
-                out += std::string(out.empty() ? "\"" : ", \"") + Actions()[i].name + "\"";
+                out += std::string(out.empty() ? "\"" : ", \"") + acts[i].name + "\"";
                 break;
             }
         }
@@ -1504,6 +1506,87 @@ class Xg2Menu : public Ship::GuiWindow {
         const char* group; // a heading before it ("" for none)
     };
     static constexpr int kActionCount = 18;
+    // The game's own button layout: each driver profile keeps one (R on the vehicle select, func_800BD958), 11
+    // N64 buttons at profile + 0x28, in this order (func_80066A60 fills in the standard one; the screen's names
+    // are the game's text 36-48). Which slot each row of kActions below is, or -1 for one the layout can't move
+    static constexpr int kSlotOf[kActionCount] = { 0, 4, -1, -1, 1, 5, 6, 7, 8, 10, 9, 2, 3, -1, -1, -1, -1, -1 };
+    static constexpr uint16_t kLayoutButtons = 0x8000 | 0x4000 | 0x2000 | 0x20 | 0x10 | 0xF00 | 0xF;  // all but Start
+    // a player's layout, or false when there is none to read (no profile chosen yet, or not a layout: then the
+    // standard one stands). The vehicle select's slot points at the profile being chosen and edited (0 when none,
+    // 800BA608); otherwise the profile the player raced with last, which the race copies it from (D_80182EA8 +
+    // 0x16F8, 80052F5C)
+    // (name: the profile's name, at profile + 0x15.) The game's profiles are an array of 0x5C bytes at
+    // D_80182EA8 + 0xB88: 8 players' (the ones the vehicle select's R screen edits), then the computer racers'
+    // (Blight, Kaos, ...), standard layouts the computer never uses. Before a player picks a profile the game
+    // points them at a racer's; that counts as none here (so the menu doesn't say "Blight")
+    static bool GameLayout(int player, uint16_t out[11], std::string* name = nullptr) {
+        if (player < 0 || player > 3) return false;
+        uint32_t prof = 0;
+        std::memcpy(&prof, D_800E4448 + player * 120, 4);
+        if (!prof) std::memcpy(&prof, D_80182EA8 + 0x16F8 + player * 4, 4);
+        if (prof < 0x10000) return false;
+        const uintptr_t first = (uintptr_t)(D_80182EA8 + 0xB88);
+        if ((uintptr_t)prof < first || (uintptr_t)prof >= first + 8 * 0x5C || ((uintptr_t)prof - first) % 0x5C) {
+            return false;
+        }
+        if (name) {
+            name->clear();
+            const char* s = (const char*)(uintptr_t)prof + 0x15;
+            for (int i = 0; i < 11 && s[i] >= 0x20 && s[i] < 0x7F; i++) *name += s[i];
+        }
+        uint16_t seen = 0;
+        for (int i = 0; i < 11; i++) {
+            int32_t v;
+            std::memcpy(&v, (const unsigned char*)(uintptr_t)prof + 0x28 + i * 4, 4);
+            // one N64 button each, all different
+            if (v <= 0 || (v & (v - 1)) || (v & ~kLayoutButtons) || (seen & v)) return false;
+            seen |= (uint16_t)v;
+            out[i] = (uint16_t)v;
+        }
+        return true;
+    }
+    static const char* N64ButtonName(uint16_t mask) {
+        static const std::pair<uint16_t, const char*> kNames[] = {
+            { 0x8000, "A" }, { 0x4000, "B" }, { 0x2000, "Z" }, { 0x20, "L" }, { 0x10, "R" },
+            { 0x800, "D-Pad Up" }, { 0x400, "D-Pad Down" }, { 0x200, "D-Pad Left" }, { 0x100, "D-Pad Right" },
+            { 8, "C Up" }, { 4, "C Down" }, { 2, "C Left" }, { 1, "C Right" },
+        };
+        for (auto& [m, n] : kNames) {
+            if (m == mask) return n;
+        }
+        return "";
+    }
+    // the rows as player `player`'s layout has them: each action on the N64 button that does it for that player
+    // now, and the two N64 buttons no action has (D-pad left and right in the standard layout) in the last rows
+    const Action* ActionsFor(int player) {
+        const Action* base = Actions();
+        uint16_t lay[11];
+        if (!GameLayout(player, lay)) return base;
+        Action* out = mActions[player & 3];
+        uint16_t used = 0;
+        for (int i = 0; i < kActionCount; i++) {
+            out[i] = base[i];
+            if (kSlotOf[i] >= 0) {
+                out[i].mask = lay[kSlotOf[i]];
+                out[i].n64 = N64ButtonName(out[i].mask);
+                used |= out[i].mask;
+            }
+        }
+        int spare = kActionCount - 2;
+        for (uint16_t m = 0x8000; m && spare < kActionCount; m >>= 1) {
+            if ((kLayoutButtons & m) && !(used & m)) {
+                out[spare].name = N64ButtonName(m);
+                out[spare].mask = m;
+                out[spare].what = m == 0x200   ? base[kActionCount - 2].what
+                                  : m == 0x100 ? base[kActionCount - 1].what
+                                               : "No race action in this player's button layout (R on the "
+                                                 "bike select changes it).";
+                spare++;
+            }
+        }
+        return out;
+    }
+    Action mActions[4][kActionCount];
     // what each button does in a race: the game's standard layout (as the N64 manual and players' guides give it)
     static const Action* Actions() {
         static const Action kActions[kActionCount] = {
@@ -1584,9 +1667,9 @@ class Xg2Menu : public Ship::GuiWindow {
         std::vector<std::string> ids;
         std::string text;
     };
-    static Slot SlotOf(const std::shared_ptr<Ship::Controller>& c, int action, bool pad, bool n64) {
+    static Slot SlotOf(const std::shared_ptr<Ship::Controller>& c, const Action& a, bool pad, bool n64) {
         Slot s;
-        for (auto& [id, m] : MappingsOf(c, Actions()[action])) {
+        for (auto& [id, m] : MappingsOf(c, a)) {
             if (IsPad(m) != pad) continue;
             s.ids.push_back(id);
             const std::string name = Pretty(m->GetPhysicalInputName());
@@ -1631,8 +1714,9 @@ class Xg2Menu : public Ship::GuiWindow {
             ImGui::TableSetupColumn("##key", ImGuiTableColumnFlags_WidthStretch);
             ImGui::TableSetupColumn("##button", ImGuiTableColumnFlags_WidthStretch);
             ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.0f, 0.5f));
+            const Action* acts = ActionsFor(mBindPlayer);  // as this player's game layout has them
             for (int i = 0; i < kActionCount; i++) {
-                const Action& a = Actions()[i];
+                const Action& a = acts[i];
                 if (*a.group) {  // a small grey heading; the first also names the other columns
                     ImGui::TableNextRow();
                     if (i > 0) {
@@ -1661,7 +1745,7 @@ class Xg2Menu : public Ship::GuiWindow {
                 ImGui::TextDisabled("%s", a.n64);
                 ImGui::TableSetColumnIndex(2);
                 if (keyboard) {
-                    DrawSlot(c, port, i, SlotOf(c, i, false, false), false);
+                    DrawSlot(c, port, i, SlotOf(c, a, false, false), false);
                 } else {  // another player's keyboard: an empty, greyed slot
                     ImGui::BeginDisabled();
                     ImGui::PushID(i);
@@ -1670,12 +1754,20 @@ class Xg2Menu : public Ship::GuiWindow {
                     ImGui::EndDisabled();
                 }
                 ImGui::TableSetColumnIndex(3);
-                DrawSlot(c, port, i, SlotOf(c, i, true, n64), true);
+                DrawSlot(c, port, i, SlotOf(c, a, true, n64), true);
             }
             ImGui::PopStyleVar();
             ImGui::EndTable();
         }
         if (BeginRows("##keybindsfoot")) {
+            uint16_t lay[11];
+            std::string who;
+            Row("");
+            Hint(GameLayout(mBindPlayer, lay, &who)
+                     ? ("Showing the button layout of driver profile \"" + who +
+                        "\", set with R on the bike select.").c_str()
+                     : "Showing the game's standard button layout. A custom driver profile may make adjustments to "
+                       "it when loaded.");
             Row("Stick Dead Zone");
             int dz = c->GetLeftStick()->GetDeadzonePercentage();
             if (ImGui::SliderInt("##deadzone", &dz, 0, 50, "%d%%")) c->GetLeftStick()->SetDeadzone((uint8_t)dz);
@@ -1741,7 +1833,7 @@ class Xg2Menu : public Ship::GuiWindow {
         }
         if (waiting) ImGui::PopStyleColor(2);
         const bool hot = ImGui::IsItemHovered() || (ImGui::IsItemFocused() && ImGui::GetIO().NavVisible);
-        Tip(Actions()[action].what);
+        Tip(ActionsFor(mBindPlayer)[action].what);
         if (hot) mSlotHot = true;
         if (waiting) {
             PortUi::Announce(pad ? "Press the controller button to use (or push a stick or trigger). View "
@@ -1754,7 +1846,7 @@ class Xg2Menu : public Ship::GuiWindow {
                                                        ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) ||
                            ImGui::IsItemClicked(ImGuiMouseButton_Right);
         if (clear && !waiting && mListen == kNotListening && !s.ids.empty()) {
-            for (auto& id : s.ids) Unbind(c, Actions()[action], id);
+            for (auto& id : s.ids) Unbind(c, ActionsFor(mBindPlayer)[action], id);
             MarkConfigured(port);
         }
         ImGui::PopID();
@@ -1780,7 +1872,7 @@ class Xg2Menu : public Ship::GuiWindow {
     }
     void StopListening(bool got) {
         if (!got && !mListenPad && mDeck) {  // libultraship's capture of the next key, left on, would eat its key
-            const Action& a = Actions()[mListenAction];
+            const Action& a = ActionsFor(mBindPlayer)[mListenAction];
             if (auto c = mDeck->GetControllerByPort((uint8_t)mListenPort)) {
                 if (a.dir < 0) c->GetButton(a.mask)->CancelMappingFromRawPress();
                 else c->GetLeftStick()->CancelMappingFromRawPress();
@@ -1823,7 +1915,7 @@ class Xg2Menu : public Ship::GuiWindow {
     bool Capture(bool padHeld) {
         auto c = mDeck ? mDeck->GetControllerByPort((uint8_t)mListenPort) : nullptr;
         if (!c) return false;
-        const Action& a = Actions()[mListenAction];
+        const Action& a = ActionsFor(mBindPlayer)[mListenAction];
         const auto dir = (Ship::Direction)a.dir;
         const auto port = (uint8_t)mListenPort;
         std::string made;
@@ -1861,19 +1953,20 @@ class Xg2Menu : public Ship::GuiWindow {
     // the new binding takes its slot's place, and leaves any other action that had the same key or button
     void Rebind(const std::shared_ptr<Ship::Controller>& c, const std::string& made) {
         std::shared_ptr<Ship::ControllerInputMapping> m;
-        for (auto& [id, x] : MappingsOf(c, Actions()[mListenAction])) {
+        const Action* acts = ActionsFor(mBindPlayer);
+        for (auto& [id, x] : MappingsOf(c, acts[mListenAction])) {
             if (id == made) m = x;
         }
         if (!m) return;
         for (auto& id : mListenOld) {
-            if (id != made) Unbind(c, Actions()[mListenAction], id);
+            if (id != made) Unbind(c, acts[mListenAction], id);
         }
         const bool pad = IsPad(m);
         const std::string name = m->GetPhysicalInputName();
         for (int i = 0; i < kActionCount; i++) {
             if (i == mListenAction) continue;
-            for (auto& [id, x] : MappingsOf(c, Actions()[i])) {
-                if (IsPad(x) == pad && x->GetPhysicalInputName() == name) Unbind(c, Actions()[i], id);
+            for (auto& [id, x] : MappingsOf(c, acts[i])) {
+                if (IsPad(x) == pad && x->GetPhysicalInputName() == name) Unbind(c, acts[i], id);
             }
         }
     }
