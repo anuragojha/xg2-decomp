@@ -55,18 +55,21 @@ def badge(name, label, message, color):
     return "![%s: %s](%sdocs/badges/%s.svg)" % (label, message, IMG, name)
 
 
-def discord_button():
-    """the "Join us on Discord" button beside the RecompLauncher badge (docs/badges/discord.svg): drawn here for
-    the same reason as the badges. 48 px high, as the RecompLauncher badge"""
-    text = "Join us on Discord"
+def button(name, text, fill):
+    """a button beside the RecompLauncher badge (docs/badges/NAME.svg): drawn here for the same reason as the
+    badges. 48 px high, as the RecompLauncher badge"""
     w = int(text_w(text) * 1.6) + 40
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="48" role="img" aria-label="%s">'
-        '<rect width="%d" height="48" rx="10" fill="#5865F2"/>'
+        '<rect width="%d" height="48" rx="10" fill="#%s"/>'
         '<text x="%.1f" y="30.5" fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif"'
-        ' font-size="16" font-weight="bold">%s</text></svg>\n' % (w, text, w, w / 2, text))
+        ' font-size="16" font-weight="bold">%s</text></svg>\n' % (w, text, w, fill, w / 2, text))
     os.makedirs(BADGES, exist_ok=True)
-    open(os.path.join(BADGES, "discord.svg"), "w", encoding="utf-8", newline="\n").write(svg)
+    open(os.path.join(BADGES, name + ".svg"), "w", encoding="utf-8", newline="\n").write(svg)
+
+
+def discord_button():
+    button("discord", "Join us on Discord", "5865F2")
 
 
 def released():
@@ -135,7 +138,9 @@ def generate():
     # carry the coming version's number)
     ver, out = released()
     out = out or "--released" in sys.argv  # (the README written for release day, before the tag is made)
-    discord_button()
+    discord_button()  # (docs/badges/kofi.svg beside it is Ko-fi's own "Buy me a coffee" button,
+    # kofi2.png from ko-fi.com, inside an SVG 48 px high: Quiver Launcher ignores <img height> and showed the PNG at
+    # its full 580x146; kept as a file, not made here)
     badges = " ".join([badge("functions", "functions decompiled", "%.1f%%" % pf, color(pf)),
                        badge("code", "code decompiled", "%.1f%%" % pb, color(pb)),
                        badge("port", "release", "v" + ver, "2ea44f") if out else

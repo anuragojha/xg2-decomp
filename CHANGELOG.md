@@ -19,6 +19,23 @@ How this file is kept (not shown on GitHub):
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-15
+
+### Changed
+- Graphics > Picture Style is a drop-down list like the other choices, easier to change with a controller.
+- In the options menu, Up on the first page in the list goes round to Quit Game, and Down on Quit Game back to
+  the first page. The list lights up only the item the cursor is on (Resume and Quit Game in orange too).
+
+### Fixed
+- Fixed the Laser Mine in one-player races: the camera that follows the mine started from the wrong place on
+  the track, so it showed a blue box instead of the mine, or the game froze while it searched for it (seen in
+  Arcade and Practice, on Anville).
+- The first-start ROM screen lists only files that really are the Extreme-G 2 ROM (or a .zip with it inside).
+  It used to list any .zip with "xg2" or "Extreme" in its name, including SkylineDrop's own download, and
+  showed a ROM twice when it was in a "roms" folder.
+- Volume changes in the options menu are saved at once. They used to wait for the game's next save, and were
+  lost if the game was closed first.
+
 ## [1.0.2] - 2026-12-14
 
 ### Fixed
@@ -106,7 +123,8 @@ up to four players, with music, sound and saves.
   Mode), the controls stay on Steam's desktop layout (mouse and keyboard), so presses can arrive twice or as
   clicks. Add the game to Steam as a non-Steam game and start it from there, or quit Steam first.
 
-[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/jrnelluc/xg2-decomp/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.3
 [1.0.2]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.2
 [1.0.1]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/jrnelluc/xg2-decomp/releases/tag/v1.0.0

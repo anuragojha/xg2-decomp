@@ -937,8 +937,16 @@ bool IsZipName(const std::string& path) {
     return ext == ".zip";
 }
 
-// the N64 ROMs inside a .zip (read into memory first: libzip's own file open takes ANSI paths), big-endian
-std::vector<std::vector<uint8_t>> RomsInZip(const std::string& path, std::string* err) {
+bool IsRomFileName(const char* name) {  // .z64, .n64, .v64
+    std::string n = name ? name : "";
+    std::transform(n.begin(), n.end(), n.begin(), ::tolower);
+    auto ends = [&n](const char* e) { return n.size() >= 4 && n.compare(n.size() - 4, 4, e) == 0; };
+    return ends(".z64") || ends(".n64") || ends(".v64");
+}
+
+// the N64 ROMs inside a .zip (read into memory first: libzip's own file open takes ANSI paths), big-endian.
+// named: only the files named as ROMs are unpacked (the ROM picker's search, over every zip it finds)
+std::vector<std::vector<uint8_t>> RomsInZip(const std::string& path, std::string* err, bool named = false) {
     std::vector<std::vector<uint8_t>> out;
     std::vector<uint8_t> zipData = ReadFile(std::filesystem::u8path(path));
     zip_error_t ze;
@@ -956,6 +964,7 @@ std::vector<std::vector<uint8_t>> RomsInZip(const std::string& path, std::string
         zip_stat_t st;
         if (zip_stat_index(z, i, 0, &st) != 0 || !(st.valid & ZIP_STAT_SIZE)) continue;
         if (st.size < 0x40 || st.size > 64u * 1024 * 1024) continue;
+        if (named && (!(st.valid & ZIP_STAT_NAME) || !IsRomFileName(st.name))) continue;
         zip_file_t* f = zip_fopen_index(z, i, 0);
         if (!f) continue;
         std::vector<uint8_t> rom((size_t)st.size);
@@ -982,7 +991,7 @@ std::string WhyNotOurs(const std::vector<uint8_t>& rom) {
         case 'J':
             return "That is the Japanese version of Extreme-G 2. For now only the US version works.";
     }
-    return "That is Extreme-G 2, but not the US release this port needs (a modified or bad dump?).";
+    return "That is Extreme-G 2, but not the US release SkylineDrop needs (a modified or bad dump?).";
 }
 
 // our ROM from a file (.z64/.n64/.v64, or a .zip holding one), big-endian; "" or why not, in plain words
@@ -1015,6 +1024,21 @@ std::string LoadOurRom(const std::string& path, std::vector<uint8_t>* out) {
 std::string Xg2CheckRom(const std::string& path) {
     std::vector<uint8_t> rom;
     return LoadOurRom(path, &rom);
+}
+
+// the ROM picker's search: is this file our ROM, or a .zip (up to 64 MB) with it inside, named as a ROM? Quiet
+// and quick for anything else (12-14: it listed every zip with "xg2" in its name, the game's own download too)
+bool Xg2IsOurRomFile(const std::string& path) {
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(std::filesystem::u8path(path), ec);
+    if (ec || size < 0x40 || size > 64u * 1024 * 1024) return false;
+    if (IsZipName(path)) {
+        for (auto& r : RomsInZip(path, nullptr, true))
+            if (IsOurRom(r)) return true;
+        return false;
+    }
+    std::vector<uint8_t> rom = ReadFile(std::filesystem::u8path(path));
+    return NormaliseRom(rom) && IsOurRom(rom);
 }
 
 // the picked ROM, copied to rom/xg2.z64 in the game's folder (big-endian), so the original can be moved or

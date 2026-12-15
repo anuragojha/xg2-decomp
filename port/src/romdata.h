@@ -70,6 +70,7 @@ extern const unsigned xg2_data_func_count;
 std::string Xg2LoadRomData(const std::string& appDir, const std::string& romPathHint);
 /* is the file at path (UTF-8; a .zip holding the ROM too) the ROM we need? "" if so, else the reason in plain words */
 std::string Xg2CheckRom(const std::string& path);
+bool Xg2IsOurRomFile(const std::string& path);  // the ROM picker's search: our ROM (or a .zip holding it)?
 /* copy that ROM to rom/xg2.z64 in the game's folder, which Xg2LoadRomData looks at first; "" or the reason */
 std::string Xg2InstallRom(const std::string& path);
 #endif

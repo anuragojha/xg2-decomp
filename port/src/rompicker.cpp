@@ -33,18 +33,14 @@ std::string U8(const fs::path& p) {  // a path as UTF-8 in a plain string (C++20
     return std::string(s.begin(), s.end());
 }
 
-// a ROM file, or a .zip that looks like it holds this game (any other zip in Downloads would only be noise).
+// a ROM file or a .zip, by its name; the search then lists only those that hold our ROM (Xg2IsOurRomFile: 12-14,
+// listing every zip named "xg2" or "extreme" showed the game's own download and HUD packs as ROMs).
 // The name as UTF-8: path::string() converts to the Windows code page and throws for a name it cannot hold
 // (Japanese, emoji...), which closed the game before the picker showed (one such file in Downloads was enough).
 bool IsRomName(const fs::path& p) {
-    std::string ext = U8(p.extension()), stem = U8(p.stem());
-    auto lower = [](std::string& s) {
-        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-    };
-    lower(ext);
-    lower(stem);
-    if (ext == ".zip") return stem.find("extreme") != std::string::npos || stem.find("xg2") != std::string::npos;
-    return ext == ".z64" || ext == ".n64" || ext == ".v64";
+    std::string ext = U8(p.extension());
+    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+    return ext == ".zip" || ext == ".z64" || ext == ".n64" || ext == ".v64";
 }
 
 // N64 ROM files in the game's folder and the user's Downloads, Desktop and Documents (and a roms / N64 folder
@@ -68,12 +64,19 @@ std::vector<std::string> FindRoms() {
     if (home) dirs.push_back(fs::path(home) / "Emulation" / "roms" / "n64");
 #endif
     std::vector<std::string> out;
+    std::vector<fs::path> seen;
     for (auto& d : dirs) {
         std::error_code ec;
+        if (!fs::is_directory(d, ec)) continue;
+        // the same folder by another name (Windows: "roms" and "ROMs" are one folder, which listed its ROMs twice)
+        bool again = false;
+        for (auto& s : seen) again = again || fs::equivalent(d, s, ec);
+        if (again) continue;
+        seen.push_back(d);
         for (auto& e : fs::directory_iterator(d, ec)) {
             if (e.is_regular_file(ec) && IsRomName(e.path())) {
                 std::string s = U8(e.path());
-                if (std::find(out.begin(), out.end(), s) == out.end()) out.push_back(s);
+                if (std::find(out.begin(), out.end(), s) == out.end() && Xg2IsOurRomFile(s)) out.push_back(s);
             }
         }
     }
@@ -115,18 +118,19 @@ class RomPicker : public Ship::GuiWindow {
         if (!browsed.empty()) Try(browsed);
         PortUi::Header(XG2_NAME, "Choose Your ROM");
         if (PortUi::BeginBody()) {
-            ImGui::TextWrapped("This port plays from your own copy of Extreme-G 2 (US version). Choose the ROM file "
+            ImGui::TextWrapped(XG2_NAME " plays from your own copy of Extreme-G 2 (US version). Choose the ROM file "
                                "(.z64, .n64 or .v64, or a .zip with it inside). The game keeps a copy in its own "
                                "folder, so you only do this once and can move the original afterwards.");
             ImGui::Spacing();
             if (!mFound.empty()) {
-                ImGui::SeparatorText("ROM Files Found on This PC");
+                ImGui::SeparatorText(mFound.size() == 1 ? "Your Extreme-G 2 ROM, Found on This PC"
+                                                        : "Extreme-G 2 ROMs Found on This PC");
                 for (auto& path : mFound) {
                     if (ImGui::Selectable(path.c_str())) Try(path);
                     PortUi::Describe("Use this file.");
                 }
             } else {
-                PortUi::Hint("No ROM files found in the game's folder, Downloads, Desktop or Documents.");
+                PortUi::Hint("No Extreme-G 2 ROM found in the game's folder, Downloads, Desktop or Documents.");
             }
             ImGui::Spacing();
             if (ImGui::Button("Browse...")) {

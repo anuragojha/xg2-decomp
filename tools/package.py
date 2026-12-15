@@ -425,9 +425,11 @@ def home_name():
 def scrub_home(name, data):
     """xg2.pdb holds the build's object, library and compiler-setting paths, which start in the builder's home
     folder: the name is replaced there by as many x's (the same length, so nothing in the file moves). A debugger
-    still finds functions and lines: it looks them up by address, not by these paths."""
-    pat = re.compile(rb"(?i)([\\/](?:Users|home)[\\/])" + re.escape(name.encode()) + rb"(?=[\\/])")
-    return pat.sub(lambda m: m.group(1) + b"x" * len(name), data)
+    still finds functions and lines: it looks them up by address, not by these paths. Any path part that is the
+    name is replaced, not only one after Users or home: the .pdb keeps its data in 4 KB pages that are not in order
+    in the file, so a path can be cut between "C:\\Users" and the rest (12-15, building in xg2-decomp-release-1.0)."""
+    pat = re.compile(rb"(?i)(?<=[\\/])" + re.escape(name.encode()) + rb"(?=[\\/])")
+    return pat.sub(b"x" * len(name), data)
 
 
 def main():

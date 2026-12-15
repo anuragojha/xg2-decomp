@@ -69,3 +69,4 @@ bool Xg2PakDelete(int slot);
 bool Xg2PakExport(const std::string& path, std::string* err);  // the pak as a standard .mpk
 bool Xg2PakImport(const std::string& path, std::string* err);  // replaces the pak (the old one is backed up first)
 const char* Xg2PakPath();
+bool Xg2PakSaveVolumes(int sfx, int music, int speech);  // into the game's save now (false: no save of it yet)

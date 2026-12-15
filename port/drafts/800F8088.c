@@ -597,7 +597,12 @@ void func_800F8088(CT * P32 out, PR * P32 p, s32 * P32 map) {
     if (1.0f < st) {
         st = 1.0f;
     }
+#ifdef TARGET_PC /* f550 is the rider's tint, four bytes (r, g, b, a: func_8012A290); the N64 reads them as one big-endian
+    word, so this asks "is the tint white (r, g and b all 255)?". On PC the word's bytes are reversed: test them one by one */
+    if (p->f548 < 0.4f || !(((u8 *)&p->f550)[0] == 0xFF && ((u8 *)&p->f550)[1] == 0xFF && ((u8 *)&p->f550)[2] == 0xFF)) {
+#else
     if (p->f548 < 0.4f || (p->f550 & ~0xFF) != -0x100) {
+#endif
         out->x = -st * 70.0f;
     }
     p->f4F4 = 0;

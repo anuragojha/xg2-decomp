@@ -521,41 +521,26 @@ class Xg2Menu : public Ship::GuiWindow {
         Tip(o.what);
     }
 
-    // Graphics > Picture style (the user's design, 2026-12-11): a box to step through the styles with left and
-    // right, and under it the two values, always shown: a preset's own, or with "Custom" the player's. Moving a
-    // slider while a preset is on makes those values the player's and switches to "Custom". Seen at once behind
-    // the menu; saved when a style is chosen or a slider is let go
+    // Graphics > Picture style (the user's design, 2026-12-11): a dropdown like the other choices (12-14: the
+    // left/right box was hard to change on a controller), and under it the two values, always shown: a preset's
+    // own, or with "Custom" the player's. Moving a slider while a preset is on makes those values the player's
+    // and switches to "Custom". Seen at once behind the menu; saved when a style is chosen or a slider is let go
     void DrawPictureStyle() {
         Row("Picture Style");
         static const char* kStyles[] = { "Original", "N64 on a CRT", "Night", "Midnight", "Custom" };
         int style = (std::clamp)(mCvars->GetInteger(kPictureStyle, 0), 0, kPictureCustom);
-        // the box: click its left or right half, or with it selected press left / right (keyboard or gamepad);
-        // it goes round at the ends. "###": the name changes, the control stays the same one
-        char label[64];
-        std::snprintf(label, sizeof label, "%s###picturestyle", kStyles[style]);
-        int step = 0;
-        if (ImGui::Button(label, ImVec2(Em(kCtrlEm), 0))) {
-            const float mid = (ImGui::GetItemRectMin().x + ImGui::GetItemRectMax().x) * 0.5f;
-            step = ImGui::IsMouseReleased(ImGuiMouseButton_Left) && ImGui::GetIO().MousePos.x < mid ? -1 : 1;
+        if (ImGui::BeginCombo("##picturestyle", kStyles[style])) {
+            for (int i = 0; i <= kPictureCustom; i++) {
+                if (ImGui::Selectable(kStyles[i], i == style) && i != style) {
+                    style = i;
+                    mCvars->SetInteger(kPictureStyle, style);
+                    Save();
+                }
+                if (i == style) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
         }
-        if (ImGui::IsItemFocused()) {
-            if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadLeft)) step = -1;
-            if (ImGui::IsKeyPressed(ImGuiKey_RightArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight)) step = 1;
-        }
-        {   // the arrows at the box's two ends
-            const ImVec2 lo = ImGui::GetItemRectMin(), hi = ImGui::GetItemRectMax();
-            const ImVec2 pad = ImGui::GetStyle().FramePadding;
-            const ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
-            ImGui::GetWindowDrawList()->AddText(ImVec2(lo.x + pad.x, lo.y + pad.y), col, "<");
-            ImGui::GetWindowDrawList()->AddText(ImVec2(hi.x - pad.x - ImGui::CalcTextSize(">").x, lo.y + pad.y), col, ">");
-        }
-        if (step != 0) {
-            style = (style + step + kPictureCustom + 1) % (kPictureCustom + 1);
-            mCvars->SetInteger(kPictureStyle, style);
-            Save();
-        }
-        Tip("Darker surroundings, as on a CRT: dark and middle tones get deeper, white and the lights stay bright. "
-            "Step through the styles with left and right.");
+        Tip("Darker surroundings, as on a CRT: dark and middle tones get deeper, white and the lights stay bright.");
         static const struct {
             const char* name;
             const char* cvar;
@@ -1135,7 +1120,9 @@ class Xg2Menu : public Ship::GuiWindow {
     // One of the game's three volume settings (user, 12-11: in place of a PC-only music slider). The game keeps
     // them in its state at 0xAFC (sound effects), 0xB00 (music) and 0xB04 (speech), 0 to 0x10000, 0xC000 to
     // start with (func_80066C44); its options screen edits the copy at D_80184640 and saves that on the Controller
-    // Pak (func_800DD418). Both are set, and the game's own setter is called so it is heard at once.
+    // Pak (func_800DD418). Both are set, and the game's own setter is called so it is heard at once; once the
+    // slider is let go they are written into the save too (Xg2PakSaveVolumes), not left for the game's next save.
+    bool mVolumeChanged = false;
     void VolumeSlider(const char* name, int offset, void (*apply)(int)) {
         Row(name);
         int v = 0;
@@ -1149,8 +1136,16 @@ class Xg2Menu : public Ship::GuiWindow {
             std::memcpy(D_80184640 + offset, &v, 4);
             apply(v);
             ApplyMusic();  // (the PC tracks follow the game's music volume)
+            mVolumeChanged = true;
         }
         ImGui::PopID();
+    }
+    void SaveVolumesWhenLetGo() {
+        if (!mVolumeChanged || ImGui::IsAnyItemActive()) return;
+        mVolumeChanged = false;
+        int v[3];
+        for (int i = 0; i < 3; i++) std::memcpy(&v[i], D_80182EA8 + 0xAFC + 4 * i, 4);
+        Xg2PakSaveVolumes(v[0], v[1], v[2]);
     }
     void DrawAudio() {
         {
@@ -1169,9 +1164,11 @@ class Xg2Menu : public Ship::GuiWindow {
             VolumeSlider("Sound Effects", 0xAFC, func_8005CF84);
             VolumeSlider("Music", 0xB00, func_8005C8D4);
             VolumeSlider("Speech", 0xB04, func_8005CF9C);
+            SaveVolumesWhenLetGo();
             Row("");
             Hint("The game's own volume settings, the same as in its options screen. They are saved on the "
-                 "Controller Pak with the game's other options, the next time the game saves.");
+                 "Controller Pak with the game's other options as soon as you change them (with no save yet, the "
+                 "game's first save keeps them).");
             Section("Music");
             Row("Music");
             // a button each, the chosen one in the accent colour; all but N64 only when their tracks were found

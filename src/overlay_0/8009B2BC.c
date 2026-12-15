@@ -1,11 +1,23 @@
 typedef struct { s16 f0; u16 idx, n0, n1; s32 pad8[32]; } TP;
 typedef struct {
+#ifdef TARGET_PC /* type 12 (the laser mine, func_80139840) keeps its track place as s32s at 0x188, 0x18C, 0x190 and
+    the N64 reads their low halves: at +2 there, +0 on PC (issue #7: read as 0, the weapon camera's track search,
+    func_800F1604, never ended) */
+    u8 pad0[0x188];
+    u16 f18A;
+    u8 pad18A[2];
+    u16 f18E;
+    u8 pad18E[2];
+    u16 f192;
+    u8 pad192[2];
+#else
     u8 pad0[0x18A];
     u16 f18A;
     u8 pad18C[2];
     u16 f18E;
     u8 pad190[2];
     u16 f192;
+#endif
     u8 pad194[0xB8];
     u16 f24C, f24E, f250;
     u8 pad252[0x26];

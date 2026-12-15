@@ -1607,13 +1607,25 @@ extern s32 D_80093EC4;
 s32 func_800DD418(s32);                // the save writer: with no buffer, its length
 s32 func_80070560(u8* p, u32 n);       // the save checksum
 void xg2_save_ghost(u8* data, u32 size, s32 to_n64);
+// func_80070560's sum, here for bytes outside game memory (it takes a 32-bit pointer: a pak file's bytes are on
+// this program's heap, which can be above 4 GB)
+u32 SaveSum(const u8* p, u32 n) {
+    u32 sum = 31, sh = 0, r = 0;  // (unsigned: the N64's sums wrap; bits 9-16 of r are the same either way)
+    while (n--) {
+        sum += (u32)(*p++ ^ ((r >> 9) & 0xFF)) << sh;
+        r += 5;
+        r *= 13;
+        if (++sh >= 17) sh = 0;
+    }
+    return sum;
+}
 void PakMigrateGame(PakFile& f) {
     u32 size = (u32)f.data.size(), len = (u32)func_800DD418(0);
     if (len < 0x16A8 || len + 4 > size) return;
     u8* d = f.data.data();
     xg2_save_ghost(d + len - 0x16A8, 0x16A8, 1);  // the saved lap, last in the data
     for (u32 o = len; o < size - 4; o++) d[o] = (u8)(0xDEADBEEFu >> (24 - 8 * (o & 3)));  // padding words
-    u32 c = (u32)func_80070560(d, size - 4);
+    u32 c = SaveSum(d, size - 4);
     d[size - 4] = c >> 24, d[size - 3] = c >> 16, d[size - 2] = c >> 8, d[size - 1] = (u8)c;
 }
 bool PakLoadOld() {
@@ -2157,4 +2169,32 @@ bool Xg2PakImport(const std::string& path, std::string* err) {
 
 const char* Xg2PakPath() {
     return kPakPath;
+}
+
+// The game writes its volumes to the pak only when it next saves, so a change in our menu was lost if the program
+// closed first (12-14). Here they go into the game's save at once: func_800DD418 writes "XG" "01", a word, the
+// 13 x 6 records (27 bytes each), then music, sound effects and speech as big-endian words (bytes 2114, 2118,
+// 2122); then the save's checksum again (PakMigrateGame). Only a save that checks out as whole is changed (not
+// one the game is writing piece by piece just now); with no save yet, the game's first save carries them.
+bool Xg2PakSaveVolumes(int sfx, int music, int speech) {
+    std::lock_guard<std::recursive_mutex> lock(gPakMutex);
+    PakLoad();
+    for (PakFile& f : gPak) {
+        if (!f.used || f.company != D_80093EC0 || f.game != (u32)D_80093EC4) continue;
+        const u32 size = (u32)f.data.size(), len = (u32)func_800DD418(0);
+        u8* d = f.data.data();
+        if (len < 2126 || len + 4 > size || std::memcmp(d, "XG01", 4) != 0) continue;
+        u32 c = SaveSum(d, size - 4);
+        if (d[size - 4] != (u8)(c >> 24) || d[size - 3] != (u8)(c >> 16) || d[size - 2] != (u8)(c >> 8) ||
+            d[size - 1] != (u8)c)
+            continue;
+        const u32 v[3] = { (u32)music, (u32)sfx, (u32)speech };
+        for (int i = 0; i < 3; i++)
+            for (int b = 0; b < 4; b++) d[2114 + 4 * i + b] = (u8)(v[i] >> (24 - 8 * b));
+        c = SaveSum(d, size - 4);
+        d[size - 4] = c >> 24, d[size - 3] = c >> 16, d[size - 2] = c >> 8, d[size - 1] = (u8)c;
+        PakSave();
+        return true;
+    }
+    return false;
 }

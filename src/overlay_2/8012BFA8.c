@@ -1,4 +1,11 @@
-typedef struct { s16 f0, idx, f4, f6; Vec3f a[2], b[2], c[2], d[2]; f32 len[2], t[2], f78, f7C; s16 f80; u16 f82; u8 pad84[4]; } TP;
+typedef struct { s16 f0, idx, f4, f6; Vec3f a[2], b[2], c[2], d[2]; f32 len[2], t[2], f78, f7C;
+#ifdef TARGET_PC /* the track-progress word (lap << 16 | progress, an s32 in func_800F1604) has its low half first on PC:
+    f82 is the progress the N64 reads, not the lap (the update, 8012C390, rewrote it before any use, so no effect) */
+    u16 f82; s16 f80;
+#else
+    s16 f80; u16 f82;
+#endif
+    u8 pad84[4]; } TP;
 typedef struct { u8 pad0[0x10]; Vec3f pos; u8 pad1C[0x24]; Vec3f f40; u8 pad4C[0x2E8]; Vec3f dir; u8 pad340[0x70]; TP trk; u8 pad438[0x128]; s32 f560; } PR;
 typedef struct {
     u8 pad0[0x180];

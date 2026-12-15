@@ -3,7 +3,7 @@
 // the same number (decision 2026-12-09), so the build that ships is already labelled right. 1.0.x: bug-fix
 // releases from release-1.0.
 #pragma once
-#define XG2_VERSION "1.0.2"
+#define XG2_VERSION "1.0.3"
 // the project's name (the user's choice, 2026-12-11): what the window, the menus, the log and the downloads
 // call the port. The program file stays xg2 / xg2.exe, and "Extreme-G 2" still names the game itself (the ROM
 // a player brings, the 1999 PC version on Steam).

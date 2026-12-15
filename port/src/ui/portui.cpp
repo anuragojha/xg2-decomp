@@ -36,6 +36,7 @@ bool sFillPadding = false;        // a whole-window screen's edge margin is push
 bool sBackBlocked = false;  // last frame had a popup open or a value being edited (B closes those first)
 bool sSidebar = false;      // a page list was just drawn (the body goes beside it)
 int sSideIndex = 0;         // the page list's items so far this frame
+int sSideCount = 0;         // ... and all of them, the last time it was drawn
 int sFocusItem = -1;        // put the cursor on this page list item (LB / RB, or back from the page)
 float sSideItemH = 0;
 
@@ -377,17 +378,23 @@ bool SidebarItem(const char* label, bool selected, bool follow) {
         dl->AddRectFilled(p, ImVec2(p.x + em * 0.22f, p.y + h), c, r, ImDrawFlags_RoundCornersLeft);
     };
     const ImVec4 white(1, 1, 1, 1);
-    if (open) {
+    // Only the cursor's item is lit in the list (user, 12-15: with the cursor on Resume or Quit Game, the open
+    // page's band beside it looked like two things chosen): on Resume or Quit Game it is that one's in orange, and
+    // the open page shows none; on the page itself the open page keeps its dimmer band, to say which page it is.
+    // The mouse's faint band only while the mouse is what is used (not under a resting pointer while the
+    // controller or keys move the cursor)
+    const bool cursorElsewhere = sArea == 0 && !ImGui::IsItemFocused();  // (on another item of the list)
+    if (open && !cursorElsewhere) {
         const bool here = sArea != 1;
         band(Col(sTheme.accent, here ? 0.20f : 0.10f));
         edge(Col(sTheme.accent, here ? 1.0f : 0.45f));
     } else if (cursor) {
-        band(Col(white, held ? 0.12f : 0.08f));
+        band(Col(sTheme.accent, held ? 0.28f : 0.20f));
         edge(Col(sTheme.accent));
-    } else if (ImGui::IsItemHovered()) {
+    } else if (ImGui::IsItemHovered() && !ImGui::GetIO().NavVisible) {
         band(Col(white, held ? 0.09f : 0.05f));
     }
-    const ImVec4 tc = open || cursor ? sTheme.text : Mix(sTheme.text, sTheme.dim, 0.35f);
+    const ImVec4 tc = (open && !cursorElsewhere) || cursor ? sTheme.text : Mix(sTheme.text, sTheme.dim, 0.35f);
     dl->AddText(ImVec2(p.x + em * 0.9f, p.y + (h - em) * 0.5f), Col(tc), label);
     return chosen;
 }
@@ -399,6 +406,7 @@ void SidebarBottom(int items) {
 }
 
 void EndSidebar() {
+    sSideCount = sSideIndex;
     ImGui::PopStyleVar();
     if (sLockSide) ImGui::PopItemFlag();
     sLockSide = false;
@@ -472,6 +480,14 @@ void EndBody() {
             g.NavMoveResultOther.ID == 0) {
             ImGui::NavMoveRequestCancel();
             sFocusItem = sSelectedItem;
+        }
+        // Up from the page list's top, or Down from its bottom (nothing further that way): round to the other
+        // end, so Quit Game is one press up from the first page (user, 12-14)
+        const bool up = NavMoving(ImGuiDir_Up), down = NavMoving(ImGuiDir_Down);
+        if (sArea == 0 && sSideCount > 1 && (up || down) && g.NavMoveResultLocal.ID == 0 &&
+            g.NavMoveResultOther.ID == 0) {
+            ImGui::NavMoveRequestCancel();
+            sFocusItem = up ? sSideCount - 1 : 0;
         }
         if (sLockBody) ImGui::PopItemFlag();
         sLockBody = false;
