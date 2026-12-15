@@ -8,7 +8,7 @@
 
 <a href="https://recomplauncher.com/game/xg2-decomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 <a href="https://discord.gg/c2M47Qxufb"><img alt="Join us on Discord" src="https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/discord.svg" height="48"></a>
-<a href="https://ko-fi.com/nelluc"><img alt="Buy me a coffee on Ko-fi" src="https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/kofi.png" height="48"></a>
+<a href="https://ko-fi.com/nelluc"><img alt="Buy me a coffee on Ko-fi" src="https://raw.githubusercontent.com/jrnelluc/xg2-decomp/main/docs/badges/kofi.svg" height="48"></a>
 
 **SkylineDrop is a byte-matching decompilation of the Nintendo 64 game Extreme-G 2, and a native port built from
 it for Windows, Linux and Steam Deck.** Not an emulator, and not the 1999 PC version: the 1998 Nintendo 64
