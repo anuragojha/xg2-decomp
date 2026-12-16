@@ -19,6 +19,9 @@ How this file is kept (not shown on GitHub):
 
 ## [Unreleased]
 
+### Added
+- Native macOS support for Apple Silicon (arm64, Metal; macOS 14.0 and newer).
+
 ## [1.0.3] - 2026-12-15
 
 ### Changed
