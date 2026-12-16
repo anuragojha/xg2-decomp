@@ -26,6 +26,7 @@ How this file is kept (not shown on GitHub):
 - Changing volume with an existing save no longer crashes on Apple Silicon.
 - Dropdowns extending past the edge of a macOS window now open safely.
 - Minimizing on macOS stops rendering while gameplay and audio continue.
+- Returning to Bike Select under heavy load no longer tries to open a menu twice.
 
 ## [1.0.3] - 2026-12-15
 
