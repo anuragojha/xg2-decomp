@@ -103,6 +103,17 @@ bash port/build_macos.sh
 The game is `port/build-macos/xg2` and `port/build-macos/SkylineDrop.app`. `bash port/build_macos.sh` again rebuilds
 only what changed.
 
+The app stores settings, saves, logs and the installed ROM in `~/Library/Application Support/SkylineDrop/`.
+To test with a separate profile, set `RECOMPLAUNCHER_DATA` to an empty directory when launching the executable.
+
+Close the app before running the replay checks. From the repository root, pass the path to your own USA ROM.
+
+```sh
+python3 tools/replay_test.py --compare --window hidden --rom "/path/to/baserom.us.z64"
+```
+
+Repeat with `--smooth 120` and `--smooth 240` to check interpolation against the same reference fingerprints.
+
 ## Checking your build
 
 `tools/replay_test.py` plays the recorded races in `tests/replays/` with your build and your ROM, and compares
