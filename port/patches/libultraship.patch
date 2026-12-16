@@ -4874,10 +4874,19 @@ index 1fe86aa..bdbf95c 100644
              @if(o_alpha_threshold)
                  if (texel.a < 8.0 / 256.0) discard;
 diff --git a/src/ship/window/gui/Gui.cpp b/src/ship/window/gui/Gui.cpp
-index c16a207..3a9c5c9 100644
+index c16a207..9232cd5 100644
 --- a/src/ship/window/gui/Gui.cpp
 +++ b/src/ship/window/gui/Gui.cpp
-@@ -298,10 +298,19 @@ void Gui::HandleMouseCapture() {
+@@ -247,6 +247,7 @@ void Gui::DrawMenu() {
+     if (ImGui::IsKeyPressed(TOGGLE_BTN, false) || ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
+         (ImGui::IsKeyPressed(TOGGLE_PAD_BTN, false) && mConsoleVariable->GetInteger(CVAR_IMGUI_CONTROLLER_NAV, 0))) {
+-        if ((ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(TOGGLE_PAD_BTN, false)) && GetMenu()) {
++        if (GetMenu() && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(TOGGLE_PAD_BTN, false) ||
++                          (ImGui::IsKeyPressed(TOGGLE_BTN, false) && !GetMenuBar()))) {
+             GetMenu()->ToggleVisibility();
+         } else if ((ImGui::IsKeyPressed(TOGGLE_BTN, false) || ImGui::IsKeyPressed(TOGGLE_PAD_BTN, false)) &&
+                    GetMenuBar()) {
+@@ -298,10 +299,19 @@ void Gui::HandleMouseCapture() {
      }
  }
  
