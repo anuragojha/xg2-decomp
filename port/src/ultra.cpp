@@ -2251,9 +2251,11 @@ bool Xg2PakSaveVolumes(int sfx, int music, int speech) {
     PakLoad();
     for (PakFile& f : gPak) {
         if (!f.used || f.company != D_80093EC0 || f.game != (u32)D_80093EC4) continue;
-        const u32 size = (u32)f.data.size(), len = (u32)func_800DD418(0);
+        // XG01 occupies 36 whole pak pages including the checksum. Don't call the game's save writer
+        // to measure it here: it passes pointers to locals through P32, outside the arena on the UI stack.
+        const u32 size = (u32)f.data.size();
         u8* d = f.data.data();
-        if (len < 2126 || len + 4 > size || std::memcmp(d, "XG01", 4) != 0) continue;
+        if (size < 36 * kPakPage || std::memcmp(d, "XG01", 4) != 0) continue;
         u32 c = SaveSum(d, size - 4);
         if (d[size - 4] != (u8)(c >> 24) || d[size - 3] != (u8)(c >> 16) || d[size - 2] != (u8)(c >> 8) ||
             d[size - 1] != (u8)c)

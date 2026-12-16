@@ -46,6 +46,8 @@
 #include <thread>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <SDL3/SDL_video.h>
+#include <imgui.h>
 #endif
 
 extern "C" void xg2_unimplemented(const char* name, unsigned int addr) {
@@ -522,7 +524,17 @@ int main(int argc, char** argv) {
             return r;
         }();
         const int rate = testMode ? (sTestSmooth > 30 ? sTestSmooth : 30) : Xg2FrameRate(window->GetCurrentRefreshRate());
-        const bool smooth = rate > 30;
+        bool minimized = false;
+#ifdef __APPLE__
+        // SDL3 stores a window ID in the main viewport. A popup can own keyboard focus instead.
+        if (!testMode) {
+            const auto id = (SDL_WindowID)(uintptr_t)ImGui::GetMainViewport()->PlatformHandle;
+            if (auto* wnd = SDL_GetWindowFromID(id)) minimized = (SDL_GetWindowFlags(wnd) & SDL_WINDOW_MINIMIZED) != 0;
+        }
+#endif
+        // While minimized, consume game frames through the record-only path. This preserves the game's
+        // pace, audio and flare depth without submitting Metal frames or spinning between retraces.
+        const bool smooth = rate > 30 || minimized;
         xg2_frame_retraces = 2;
         xg2_hud_edges_on = !testMode && Xg2HudEdges() ? 1 : 0;
         Xg2PictureApply(testMode);
@@ -581,7 +593,7 @@ int main(int argc, char** argv) {
             }
         } else {
             const bool have = slotFrame[0] >= 0 || slotFrame[1] >= 0;
-            if (void* dl = xg2_take_gfx(have ? 0 : 16)) {
+            if (void* dl = xg2_take_gfx(have && !minimized ? 0 : 16)) {
                 // a new game frame: record it (not shown) into the older slot and pair its matrices
                 double at = msNow();
                 double ms = std::chrono::duration<double, std::milli>(now - lastFrame).count();
@@ -631,6 +643,7 @@ int main(int argc, char** argv) {
                 slotDl[s] = dl;
                 frameNo++;
             }
+            if (minimized) continue;
             const double sinceMs = std::chrono::duration<double, std::milli>(Clock::now() - lastFrame).count();
             if ((slotFrame[0] >= 0 || slotFrame[1] >= 0) && sinceMs < avgMs * 3) {
                 // the drawn frames' clock: one even step per drawn frame, kept near real time

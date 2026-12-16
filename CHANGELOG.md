@@ -22,6 +22,11 @@ How this file is kept (not shown on GitHub):
 ### Added
 - Native macOS support for Apple Silicon (arm64, Metal; macOS 14.0 and newer).
 
+### Fixed
+- Changing volume with an existing save no longer crashes on Apple Silicon.
+- Dropdowns extending past the edge of a macOS window now open safely.
+- Minimizing on macOS stops rendering while gameplay and audio continue.
+
 ## [1.0.3] - 2026-12-15
 
 ### Changed

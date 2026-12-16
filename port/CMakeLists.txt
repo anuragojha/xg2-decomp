@@ -109,6 +109,12 @@ add_subdirectory(libultraship)
 # Dear ImGui's source, built into the exe as an array (gen: <build>/ui_font.c, made again when the font changes)
 include(FetchContent)
 FetchContent_GetProperties(ImGui)
+if(APPLE)
+    # ImGui's SDL3 backend guards its Cocoa handle lookup with this private SDL build flag.
+    # Without it Metal treats the numeric SDL window ID of a detached popup as an NSWindow*.
+    set_property(SOURCE "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp" TARGET_DIRECTORY ImGui
+                 APPEND PROPERTY COMPILE_DEFINITIONS SDL_VIDEO_DRIVER_COCOA=1)
+endif()
 set(XG2_UI_FONT "${imgui_SOURCE_DIR}/misc/fonts/Roboto-Medium.ttf")
 set(XG2_UI_FONT_C "${CMAKE_CURRENT_BINARY_DIR}/ui_font.c")
 if(NOT EXISTS "${XG2_UI_FONT}")
