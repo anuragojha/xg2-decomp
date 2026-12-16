@@ -295,11 +295,11 @@ index b80c990..e38db90 100644
      AddAvailableWindowBackend(WindowBackend::FAST3D_SDL_OPENGL);
 +#endif
  }
- 
+
  Fast3dWindow::Fast3dWindow(std::shared_ptr<Ship::Gui> gui, std::shared_ptr<Ship::Config> config,
 @@ -160,7 +166,11 @@ uint16_t Fast3dWindow::GetPixelDepth(float x, float y) {
  }
- 
+
  void Fast3dWindow::InitWindowManager() {
 -    SetWindowBackend(GetSavedWindowBackend());
 +    int32_t savedBackend = GetSavedWindowBackend();
@@ -307,7 +307,7 @@ index b80c990..e38db90 100644
 +        savedBackend = GetAvailableWindowBackends()->front();
 +    }
 +    SetWindowBackend(savedBackend);
- 
+
      switch (GetWindowBackend()) {
  #ifdef ENABLE_DX11
 @@ -244,6 +254,11 @@ bool Fast3dWindow::DrawAndRunGraphicsCommands(Gfx* commands, const std::unordere
@@ -2082,7 +2082,7 @@ index fa032df..1ee508c 100644
 +    }
 +    return h ^ (h >> 32) ^ n;
  }
- 
+
 +// Extreme-G 2 port: an in-between frame draws a recorded game frame again (gXg2VtxSnap 2) and the game does not
 +// touch that frame's memory meanwhile, so each texture's hash is taken once per recording (per slot), not once
 +// per drawn frame (split screen: up to 8 times as many texture loads). The palette is hashed every time (small).
@@ -3167,7 +3167,7 @@ index fa032df..1ee508c 100644
          case G_MW_SEGMENT_INTERP: {
              int segNumber = offset % 16;
              int segIndex = offset / 16;
- 
+
              if (segIndex == mInterpolationIndex)
 -                mSegmentPointers[segNumber] = data;
 +                mSegmentPointers[segNumber] = (uintptr_t)SegAddr(data);
@@ -3184,7 +3184,7 @@ index fa032df..1ee508c 100644
          case G_MW_SEGMENT_INTERP: {
              int segNumber = offset % 16;
              int segIndex = offset / 16;
- 
+
              if (segIndex == mInterpolationIndex)
 -                mSegmentPointers[segNumber] = data;
 +                mSegmentPointers[segNumber] = (uintptr_t)SegAddr(data);
@@ -3396,19 +3396,19 @@ index fa032df..1ee508c 100644
 @@ -3002,7 +4166,7 @@ void Interpreter::Gfxs2dexBgCopy(F3DuObjBg* bg) {
      bg->b.imageFlip = 0;
      */
- 
+
 -    uintptr_t data = (uintptr_t)bg->b.imagePtr;
 +    uintptr_t data = (uintptr_t)SegAddr((uintptr_t)bg->b.imagePtr);
- 
+
      uint32_t texFlags = 0;
      RawTexMetadata rawTexMetadata = {};
 @@ -3039,7 +4203,7 @@ void Interpreter::Gfxs2dexBgCopy(F3DuObjBg* bg) {
  }
- 
+
  void Interpreter::Gfxs2dexBg1cyc(F3DuObjBg* bg) {
 -    uintptr_t data = (uintptr_t)bg->b.imagePtr;
 +    uintptr_t data = (uintptr_t)SegAddr((uintptr_t)bg->b.imagePtr);
- 
+
      uint32_t texFlags = 0;
      RawTexMetadata rawTexMetadata = {};
 @@ -3105,7 +4269,39 @@ void Interpreter::Gfxs2dexRecyCopy(F3DuObjSprite* spr) {
@@ -3485,7 +3485,7 @@ index fa032df..1ee508c 100644
      }
      return false;
  }
- 
+
  bool gfx_noop_handler_f3dex2(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
 -    const char* filename = (const char*)(cmd)->words.w1;
@@ -3521,7 +3521,7 @@ index fa032df..1ee508c 100644
 -    const char* fileName = (const char*)cmd->words.w1;
 +    const char* fileName = (const char*)xg2_decode_w32(cmd->words.w1);
      const int32_t* mtx = (const int32_t*)sResourceManager->GetResourceRawPointer((const char*)fileName);
- 
+
      if (mtx != NULL) {
 @@ -3274,9 +4470,9 @@ bool gfx_mtx_otr_filepath_handler_custom_f3dex2(F3DGfx** cmd0) {
  }
@@ -3533,7 +3533,7 @@ index fa032df..1ee508c 100644
 -    const char* fileName = (const char*)cmd->words.w1;
 +    const char* fileName = (const char*)xg2_decode_w32(cmd->words.w1);
      const int32_t* mtx = (const int32_t*)sResourceManager->GetResourceRawPointer((const char*)fileName);
- 
+
      if (mtx != NULL) {
 @@ -3302,7 +4498,7 @@ bool gfx_mtx_otr_handler_custom_f3dex2(F3DGfx** cmd0) {
      const int32_t* mtx = (const int32_t*)sResourceManager->GetResourceRawPointer(hash);
@@ -3717,11 +3717,11 @@ index fa032df..1ee508c 100644
          F3DVtx* vtx = (F3DVtx*)sResourceManager->GetResourceRawPointer(hash);
 @@ -3533,7 +4736,7 @@ bool gfx_vtx_hash_handler_custom(F3DGfx** cmd0) {
              F3DGfx* cmd = *cmd0;
- 
+
              // TODO: WTF??
 -            cmd->words.w1 = (uintptr_t)vtx;
 +            cmd->words.w1 = xg2_encode_ptr32(vtx);
- 
+
              gfx->GfxSpVertex(C0(12, 8), C0(1, 7) - C0(12, 8), vtx);
              (*cmd0)++;
 @@ -3543,9 +4746,9 @@ bool gfx_vtx_hash_handler_custom(F3DGfx** cmd0) {
@@ -3737,13 +3737,13 @@ index fa032df..1ee508c 100644
      cmd = *cmd0;
      size_t vtxCnt = cmd->words.w0;
 @@ -3560,7 +4763,7 @@ bool gfx_vtx_otr_filepath_handler_custom(F3DGfx** cmd0) {
- 
+
  bool gfx_dl_otr_filepath_handler_custom(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
 -    char* fileName = (char*)cmd->words.w1;
 +    char* fileName = (char*)xg2_decode_w32(cmd->words.w1);
      F3DGfx* nDL = (F3DGfx*)sResourceManager->GetResourceRawPointer((const char*)fileName);
- 
+
      if (C0(16, 1) == 0 && nDL != nullptr) {
 @@ -3582,7 +4785,7 @@ bool gfx_dl_otr_filepath_handler_custom(F3DGfx** cmd0) {
  
@@ -3798,7 +3798,7 @@ index fa032df..1ee508c 100644
 +    uint8_t segNum = (uint8_t)(cmd->words.w1 >> 24) & 0x0F;
 +    uint32_t offset = (uint32_t)(cmd->words.w1 & 0x00FFFFFF) * (uint32_t)sizeof(F3DGfx);
 +    uintptr_t segAddr = ((uintptr_t)segNum << 24) | (offset & 0x00FFFFFF);
- 
+
 -    F3DGfx* subGFX = (F3DGfx*)gfx->SegAddr(segAddr);
 +    F3DGfx* subGFX = (segAddr == 0 && gfx->mSegmentPointers[0] != 0) ? (F3DGfx*)gfx->mSegmentPointers[0]
 +                                                                     : (F3DGfx*)gfx->SegAddr(segAddr);
@@ -3806,14 +3806,14 @@ index fa032df..1ee508c 100644
          // Push return address
          if (subGFX != nullptr) {
 @@ -3653,14 +4862,14 @@ bool gfx_dl_index_handler(F3DGfx** cmd0) {
- 
+
  // TODO handle special OTR opcodes later...
  bool gfx_pushcd_handler_custom(F3DGfx** cmd0) {
 -    gfx_push_current_dir((char*)(*cmd0)->words.w1);
 +    gfx_push_current_dir((char*)xg2_decode_w32((*cmd0)->words.w1));
      return false;
  }
- 
+
  // TODO handle special OTR opcodes later...
  bool gfx_branch_z_otr_handler_f3dex2(F3DGfx** cmd0) {
      // Push return address
@@ -4017,7 +4017,7 @@ index fa032df..1ee508c 100644
              // TODO: wtf??
 -            (*cmd0)->words.w1 = (uintptr_t)tex;
 +            (*cmd0)->words.w1 = xg2_encode_ptr32(tex);
- 
+
              // if (ourHash != (uint64_t)-1) {
              //     auto res = ResourceLoad(ourHash);
 @@ -3954,7 +5174,7 @@ bool gfx_set_timg_otr_hash_handler_custom(F3DGfx** cmd0) {
@@ -4030,12 +4030,12 @@ index fa032df..1ee508c 100644
          }
      } else {
 @@ -3967,7 +5187,7 @@ bool gfx_set_timg_otr_hash_handler_custom(F3DGfx** cmd0) {
- 
+
  bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
 -    const char* fileName = (char*)cmd->words.w1;
 +    const char* fileName = (const char*)xg2_decode_w32(cmd->words.w1);
- 
+
      uint32_t texFlags = 0;
      RawTexMetadata rawTexMetadata = {};
 @@ -3975,7 +5195,7 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
@@ -4102,18 +4102,18 @@ index fa032df..1ee508c 100644
  
      // Flush incase we are replacing a previous blended texture that hasn't been finialized to the GPU
      gfx->Flush();
- 
+
 -    char* timg = (char*)cmd->words.w1;
 +    char* timg = (char*)xg2_decode_w32(cmd->words.w1);
- 
+
      ++(*cmd0);
      cmd = *cmd0;
- 
+
 -    uint8_t* mask = (uint8_t*)cmd->words.w0;
 -    uint8_t* replacementTex = (uint8_t*)cmd->words.w1;
 +    uint8_t* mask = (uint8_t*)xg2_decode_w32(cmd->words.w0);
 +    uint8_t* replacementTex = (uint8_t*)xg2_decode_w32(cmd->words.w1);
- 
+
      if (!gfx_check_image_signature(timg)) {
          SPDLOG_ERROR(
 @@ -4102,7 +5322,7 @@ bool gfx_register_blended_texture_handler_custom(F3DGfx** cmd0) {
@@ -4573,17 +4573,17 @@ index fa032df..1ee508c 100644
                  || w1 > 0x0000FFFFFFFFFFFFull
 @@ -4795,11 +6131,11 @@ void Interpreter::SpReset() {
  }
- 
+
  void Interpreter::RegisterFbTexture(const void* cpuAddr, int fbId) {
 -    mFbTextures[(uintptr_t)cpuAddr] = fbId;
 +    mFbTextures[(uintptr_t)SegAddr((uintptr_t)cpuAddr)] = fbId;
  }
- 
+
  void Interpreter::UnregisterFbTexture(const void* cpuAddr) {
 -    mFbTextures.erase((uintptr_t)cpuAddr);
 +    mFbTextures.erase((uintptr_t)SegAddr((uintptr_t)cpuAddr));
  }
- 
+
  void Interpreter::GetDimensions(uint32_t* width, uint32_t* height, int32_t* posX, int32_t* posY) {
 @@ -4910,6 +6246,7 @@ void Interpreter::StartFrame() {
          mCurDimensions.height = 1;
@@ -4594,7 +4594,7 @@ index fa032df..1ee508c 100644
      // Update the framebuffer sizes when the viewport or native dimension changes
      if (mCurDimensions.width != mPrvDimensions.width || mCurDimensions.height != mPrvDimensions.height ||
 @@ -4931,7 +6268,8 @@ void Interpreter::StartFrame() {
- 
+
      mPrvDimensions = mCurDimensions;
      mPrevNativeDimensions = mNativeDimensions;
 -    if (!ViewportMatchesRendererResolution() || mMsaaLevel > 1) {
@@ -4912,7 +4912,7 @@ index 01a11c3..844b476 100644
 +++ b/CMakeLists.txt
 @@ -55,9 +55,17 @@ foreach(_lus_version_component IN ITEMS LUS_VERSION_EPOCH LUS_VERSION_MAJOR LUS_
  endforeach()
- 
+
  if (CMAKE_SYSTEM_NAME STREQUAL "Darwin" OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
 +    if (NOT DEFINED CMAKE_OBJCXX_COMPILER AND DEFINED CMAKE_CXX_COMPILER)
 +        set(CMAKE_OBJCXX_COMPILER "${CMAKE_CXX_COMPILER}")
@@ -4926,22 +4926,22 @@ index 01a11c3..844b476 100644
 +    # Work around LLVM 22 libc++ float.h guard interaction with macOS SDK math.h (__need_infinity_nan)
 +    add_compile_options("$<$<COMPILE_LANGUAGE:CXX,OBJCXX>:SHELL:-include float.h>")
  endif()
- 
+
  if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 diff --git a/cmake/dependencies/mac.cmake b/cmake/dependencies/mac.cmake
 index 4d3e0f6..13c7171 100644
 --- a/cmake/dependencies/mac.cmake
 +++ b/cmake/dependencies/mac.cmake
 @@ -31,12 +31,18 @@ target_sources(ImGui
- 
+
  target_include_directories(ImGui PRIVATE ${metalcpp_SOURCE_DIR})
  target_compile_definitions(ImGui PUBLIC IMGUI_IMPL_METAL_CPP)
 +# Propagate float.h pre-include so consumers of ImGui/libultraship on LLVM 22 + macOS SDK always have FLT_MIN/FLT_MAX
 +target_compile_options(ImGui PUBLIC "$<$<COMPILE_LANGUAGE:CXX,OBJCXX>:SHELL:-include float.h>")
- 
+
  find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
  target_link_libraries(ImGui PUBLIC SDL3::SDL3)
- 
+
  find_package(GLEW REQUIRED)
 -target_link_libraries(ImGui PUBLIC ${OPENGL_opengl_LIBRARY} GLEW::GLEW)
 +if (TARGET OpenGL::GL)
@@ -4967,7 +4967,7 @@ index 51d5e2d..9e8322a 100644
 @@ -57,12 +58,12 @@ static size_t cantor(uint64_t a, uint64_t b) {
      return (a + b) * (a + b + 1) / 2 + b;
  }
- 
+
 -/** @brief Hash functor for `(shaderId, msaaLevel)` pairs used by shader caches. */
 +/** @brief Hash functor for `(shaderId0, shaderId1)` pairs used by shader caches. */
  struct hash_pair_shader_ids {
@@ -4981,7 +4981,7 @@ index 51d5e2d..9e8322a 100644
 +        return h1 ^ (h2 + 0x9E3779B97F4A7C15ull + (h1 << 6) + (h1 >> 2));
      }
  };
- 
+
 @@ -72,16 +73,17 @@ namespace Fast {
   * @brief Cached Metal shader program and pipeline variants for one combiner key.
   */
@@ -4990,7 +4990,7 @@ index 51d5e2d..9e8322a 100644
 -    uint64_t shader_id1;
 +    uint64_t shader_id0 = 0;
 +    uint64_t shader_id1 = 0;
- 
+
 -    uint8_t numInputs;
 -    uint8_t numFloats;
 -    bool usedTextures[SHADER_MAX_TEXTURES];
@@ -4998,13 +4998,13 @@ index 51d5e2d..9e8322a 100644
 +    uint8_t numFloats = 0;
 +    bool usedTextures[SHADER_MAX_TEXTURES] = {};
      bool markedForDeletion = false;
- 
+
      // hashed by msaa_level
 -    MTL::RenderPipelineState* pipeline_state_variants[9];
 +    MTL::RenderPipelineState* pipeline_state_variants[9] = {};
 +    MTL::RenderPipelineState* pipeline_state_no_color_variants[9] = {};
  };
- 
+
  /**
 @@ -126,6 +128,9 @@ struct FramebufferMetal {
      int8_t mLastDepthTest = -1;
@@ -5013,7 +5013,7 @@ index 51d5e2d..9e8322a 100644
 +    int8_t mLastDecalPrim = -1;
 +    uint32_t mDecalStencilRef = 0;
 +    uint64_t mColorPixelFormat = 0;
- 
+
      // When true, command buffer is created on the readback queue (no enqueue ordering).
      // First ReadFramebufferToCPU returns zeros and flips this; real data from frame 2+.
 @@ -136,6 +141,8 @@ struct FramebufferMetal {
@@ -5023,7 +5023,7 @@ index 51d5e2d..9e8322a 100644
 +    simd::float1 pictureDepth;
 +    simd::float1 pictureBlack;
  };
- 
+
  /** @brief Per-draw uniforms consumed by Metal shader programs. */
 @@ -155,7 +162,7 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
      /** @brief Constructs the Metal renderer with optional shared dependencies. */
@@ -5031,7 +5031,7 @@ index 51d5e2d..9e8322a 100644
                           std::shared_ptr<Ship::ResourceManager> resourceManager = nullptr);
 -    ~GfxRenderingAPIMetal() override = default;
 +    ~GfxRenderingAPIMetal() override;
- 
+
      /** @name GfxRenderingAPI implementation */
      /** @{ */
 @@ -192,6 +199,8 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
@@ -5067,7 +5067,7 @@ index 51d5e2d..9e8322a 100644
 +    MTL::Device* mDevice = nullptr;
 +    MTL::CommandQueue* mCommandQueue = nullptr;
 +    MTL::CommandQueue* mReadbackQueue = nullptr;
- 
+
      int mCurrentVertexBufferPoolIndex = 0;
 -    MTL::Buffer* mVertexBufferPool[kMaxVertexBufferPoolSize];
 -    std::unordered_map<std::pair<uint64_t, uint32_t>, struct ShaderProgramMetal, hash_pair_shader_ids>
@@ -5075,7 +5075,7 @@ index 51d5e2d..9e8322a 100644
 +    std::vector<MTL::CommandBuffer*> mInFlightCmdBuffers[kMaxVertexBufferPoolSize];
 +    std::unordered_map<std::pair<uint64_t, uint64_t>, struct ShaderProgramMetal, hash_pair_shader_ids>
          mShaderProgramPool;
- 
+
      std::vector<struct TextureDataMetal> mTextures;
      std::vector<FramebufferMetal> mFramebuffers;
 -    FrameUniforms mFrameUniforms;
@@ -5104,7 +5104,7 @@ index 51d5e2d..9e8322a 100644
 +    MTL::Texture* mOffscreenDrawableTexture = nullptr;
 +    MTL::Texture* mFloatingDummyTexture = nullptr;
 +    MTL::RenderPassDescriptor* mFloatingRenderPassDescriptor = nullptr;
- 
+
      // Depth querying
 -    MTL::Buffer* mCoordUniformBuffer;
 -    MTL::Buffer* mDepthValueOutputBuffer;
@@ -5128,7 +5128,7 @@ index 51d5e2d..9e8322a 100644
 +    bool mScreenReadbackBlitIssued = false;
      bool mScreenReadbackDataReady = false;
      bool mScreenReadbackRequested = false;
- 
+
      // Current state
 -    struct ShaderProgramMetal* mShaderProgram;
 -    CA::MetalDrawable* mCurrentDrawable;
@@ -5137,12 +5137,12 @@ index 51d5e2d..9e8322a 100644
      std::set<int> mDrawnFramebuffers;
 -    NS::AutoreleasePool* mFrameAutoreleasePool;
 +    NS::AutoreleasePool* mFrameAutoreleasePool = nullptr;
- 
+
 -    int mCurrentTile;
 -    uint32_t mCurrentTextureIds[SHADER_MAX_TEXTURES];
 +    int mCurrentTile = 0;
 +    uint32_t mCurrentTextureIds[SHADER_MAX_TEXTURES] = {};
- 
+
 -    int32_t mRenderTargetHeight;
 -    int mCurrentFramebuffer;
 -    size_t mCurrentVertexBufferOffset;
@@ -5153,11 +5153,11 @@ index 51d5e2d..9e8322a 100644
 +    int mBuiltPipelineConfig = -1;
 +    bool mScreenFramePrepared = false;
 +    bool mRefreshingFramebuffers = false;
- 
+
 -    bool mNonUniformThreadgroupSupported;
 +    bool mNonUniformThreadgroupSupported = false;
  };
- 
+
  } // namespace Fast
 diff --git a/include/ship/utils/macUtils.h b/include/ship/utils/macUtils.h
 index ec47222..c04053f 100644
@@ -5166,7 +5166,7 @@ index ec47222..c04053f 100644
 @@ -18,6 +18,11 @@ void toggleNativeMacOSFullscreen(SDL_Window* window);
   */
  bool isNativeMacOSFullscreenActive(SDL_Window* window);
- 
+
 +/**
 + * @brief Configures displaySyncEnabled (VSync) on a CAMetalLayer.
 + */
@@ -5181,7 +5181,7 @@ index afc07db..699621e 100644
 +++ b/src/fast/backends/gfx_metal.cpp
 @@ -28,26 +28,61 @@
  #include <Metal/Metal.hpp>
- 
+
  #include <SDL3/SDL_render.h>
 +#include <SDL3/SDL_video.h>
  #include <imgui_impl_metal.h>
@@ -5189,9 +5189,9 @@ index afc07db..699621e 100644
  #include <spdlog/fmt/fmt.h>
 +#include <cstdlib>
 +#include <cstring>
- 
+
  #include "fast/backends/gfx_metal_shader.h"
- 
+
  #include "libultraship/libultra/abi.h"
  #include "ship/config/ConsoleVariable.h"
  #include "ship/resource/ResourceManager.h"
@@ -5201,12 +5201,12 @@ index afc07db..699621e 100644
 +
 +extern bool g_xg2_decal_prim;
 +extern float g_xg2_picture_depth, g_xg2_picture_black;
- 
+
  #define ARRAY_COUNT(arr) (int32_t)(sizeof(arr) / sizeof(arr[0]))
- 
+
  // MARK: - Helpers
  namespace Fast {
- 
+
 +static constexpr size_t kXg2MetalVertexBufferBytes = 16u << 20;
 +
 +static inline MTL::PixelFormat xg2_metal_color_format(bool srgbMode) {
@@ -5217,7 +5217,7 @@ index afc07db..699621e 100644
                                             std::shared_ptr<Ship::ResourceManager> resourceManager)
      : mConsoleVariable(std::move(consoleVariable)), mResourceManager(std::move(resourceManager)) {
  }
- 
+
 +GfxRenderingAPIMetal::~GfxRenderingAPIMetal() {
 +    WaitForInFlightFrames();
 +    if (mScreenReadbackCmdBuf != nullptr) {
@@ -5243,25 +5243,25 @@ index afc07db..699621e 100644
          case G_TX_NOMIRROR | G_TX_CLAMP:
 @@ -80,14 +115,14 @@ bool GfxRenderingAPIMetal::MetalInit(SDL_Renderer* renderer) {
      NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
- 
+
      mLayer = (CA::MetalLayer*)SDL_GetRenderMetalLayer(renderer);
 -    mLayer->setPixelFormat(MTL::PixelFormatBGRA8Unorm);
 +    mLayer->setPixelFormat(xg2_metal_color_format(mSrgbMode));
- 
+
      mDevice = mLayer->device();
      mCommandQueue = mDevice->newCommandQueue();
      mReadbackQueue = mDevice->newCommandQueue();
- 
+
      for (size_t i = 0; i < kMaxVertexBufferPoolSize; i++) {
 -        MTL::Buffer* new_buffer = mDevice->newBuffer(256 * 32 * 3 * sizeof(float) * 50, MTL::ResourceStorageModeShared);
 +        MTL::Buffer* new_buffer = mDevice->newBuffer(kXg2MetalVertexBufferBytes, MTL::ResourceStorageModeShared);
          mVertexBufferPool[i] = new_buffer;
      }
- 
+
 @@ -97,33 +132,148 @@ bool GfxRenderingAPIMetal::MetalInit(SDL_Renderer* renderer) {
      return ImGui_ImplMetal_Init(mDevice);
  }
- 
+
 -static void SetupScreenFramebuffer(uint32_t width, uint32_t height);
 +void GfxRenderingAPIMetal::TrackInFlightCommandBuffer(MTL::CommandBuffer* cmdBuf) {
 +    if (cmdBuf != nullptr) {
@@ -5344,7 +5344,7 @@ index afc07db..699621e 100644
 +        mRefreshingFramebuffers = false;
 +    }
 +}
- 
+
  void GfxRenderingAPIMetal::NewFrame() {
 -    int width, height;
 +    RefreshPipelineConfiguration(true);
@@ -5368,11 +5368,11 @@ index afc07db..699621e 100644
 +    }
 +    SetupScreenFramebuffer((uint32_t)width, (uint32_t)height);
 +    mScreenFramePrepared = true;
- 
+
      MTL::RenderPassDescriptor* current_render_pass = mFramebuffers[0].mRenderPassDescriptor;
      ImGui_ImplMetal_NewFrame(current_render_pass);
  }
- 
+
  void GfxRenderingAPIMetal::SetupFloatingFrame() {
 -    // We need the descriptor for the main framebuffer and to clear the existing depth attachment
 -    // so that we can set ImGui up again for our floating windows. Helps avoid Metal API validation issues.
@@ -5399,13 +5399,13 @@ index afc07db..699621e 100644
 +    }
 +    ImGui_ImplMetal_NewFrame(mFloatingRenderPassDescriptor);
  }
- 
+
  void GfxRenderingAPIMetal::RenderDrawData(ImDrawData* drawData) {
      auto framebuffer = mFramebuffers[0];
 +    if (framebuffer.mCommandBuffer == nullptr || framebuffer.mCommandEncoder == nullptr) {
 +        return;
 +    }
- 
+
      // Workaround for detecting when transitioning to/from full screen mode.
      MTL::Texture* screen_texture = mTextures[framebuffer.mTextureId].texture;
      int fb_width = (int)(drawData->DisplaySize.x * drawData->FramebufferScale.x);
@@ -5414,12 +5414,12 @@ index afc07db..699621e 100644
 +    if (screen_texture == nullptr || fb_width <= 0 || fb_height <= 0 || (int)screen_texture->width() != fb_width ||
 +        (int)screen_texture->height() != fb_height)
          return;
- 
+
      ImGui_ImplMetal_RenderDrawData(drawData, framebuffer.mCommandBuffer, framebuffer.mCommandEncoder);
 @@ -170,16 +320,42 @@ void GfxRenderingAPIMetal::Init() {
              output_values[thread_position.x] = depth_texture.read(coord);
          }
- 
+
 +        struct ReadbackUniforms {
 +            uint dstStride;
 +            uint maxX;
@@ -5466,14 +5466,14 @@ index afc07db..699621e 100644
 +            return float4(0.0f);
          }
      )";
- 
+
 @@ -195,11 +371,102 @@ void GfxRenderingAPIMetal::Init() {
- 
+
      mDepthComputeFunction = library->newFunction(NS::String::string("depthKernel", NS::UTF8StringEncoding));
      mConvertToRgb5a1Function = library->newFunction(NS::String::string("convertToRGB5A1", NS::UTF8StringEncoding));
 +    mClearDepthStencilVS = library->newFunction(NS::String::string("clearDepthStencilVS", NS::UTF8StringEncoding));
 +    mClearDepthStencilFS = library->newFunction(NS::String::string("clearDepthStencilFS", NS::UTF8StringEncoding));
- 
+
      library->release();
 +
 +    // Pre-create cached depth-stencil states (normal draws, 2-pass ZMODE_DEC decals, and in-pass clears)
@@ -5564,16 +5564,16 @@ index afc07db..699621e 100644
 +    }
 +
      autorelease_pool->release();
- 
+
      gfx_metal_shader_set_resource_manager(mResourceManager);
 +    RefreshPipelineConfiguration();
  }
- 
+
  struct GfxClipParameters GfxRenderingAPIMetal::GetClipParameters() {
 @@ -219,7 +486,39 @@ void GfxRenderingAPIMetal::ClearShaderCache() {
      }
  }
- 
+
 -struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shader_id0, uint64_t shader_id1) {
 +void GfxRenderingAPIMetal::EnsureClearPipelines() {
 +    if (mClearDepthStencilPipelines[1] != nullptr) {
@@ -5610,23 +5610,23 @@ index afc07db..699621e 100644
 +                                                uint64_t shader_id1) {
      CCFeatures cc_features;
      gfx_cc_get_features(shader_id0, shader_id1, &cc_features);
- 
+
 @@ -234,9 +533,10 @@ struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shad
      MTL::Library* library =
          mDevice->newLibrary(NS::String::string(buf.data(), NS::UTF8StringEncoding), nullptr, &error);
- 
+
 -    if (error != nullptr)
 +    if (error != nullptr) {
          SPDLOG_ERROR("Failed to compile shader library, error {}",
                       error->localizedDescription()->cString(NS::UTF8StringEncoding));
 +    }
- 
+
      MTL::RenderPipelineDescriptor* pipeline_descriptor = MTL::RenderPipelineDescriptor::alloc()->init();
      MTL::Function* vertexFunc = library->newFunction(NS::String::string("vertexShader", NS::UTF8StringEncoding));
 @@ -246,25 +546,10 @@ struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shad
      pipeline_descriptor->setFragmentFunction(fragmentFunc);
      pipeline_descriptor->setVertexDescriptor(vertex_descriptor);
- 
+
 -    pipeline_descriptor->colorAttachments()->object(0)->setPixelFormat(mSrgbMode ? MTL::PixelFormatBGRA8Unorm_sRGB
 -                                                                                 : MTL::PixelFormatBGRA8Unorm);
 -    pipeline_descriptor->setDepthAttachmentPixelFormat(MTL::PixelFormatDepth32Float);
@@ -5647,7 +5647,7 @@ index afc07db..699621e 100644
 +    pipeline_descriptor->colorAttachments()->object(0)->setPixelFormat(xg2_metal_color_format(mSrgbMode));
 +    pipeline_descriptor->setDepthAttachmentPixelFormat(MTL::PixelFormatDepth32Float_Stencil8);
 +    pipeline_descriptor->setStencilAttachmentPixelFormat(MTL::PixelFormatDepth32Float_Stencil8);
- 
+
 -    struct ShaderProgramMetal* prg = &mShaderProgramPool[std::make_pair(shader_id0, shader_id1)];
      prg->shader_id0 = shader_id0;
      prg->shader_id1 = shader_id1;
@@ -5657,14 +5657,14 @@ index afc07db..699621e 100644
      prg->numInputs = cc_features.numInputs;
      prg->numFloats = numFloats;
 +    prg->markedForDeletion = false;
- 
+
 -    // Prepoluate pipeline state cache with program and available msaa levels
      for (int i = 0; i < ARRAY_COUNT(mMsaaNumQualityLevels); i++) {
          if (mMsaaNumQualityLevels[i] == 1) {
              int msaa_level = i + 1;
              pipeline_descriptor->setSampleCount(msaa_level);
 -            MTL::RenderPipelineState* pipeline_state = mDevice->newRenderPipelineState(pipeline_descriptor, &error);
- 
+
 +            if (cc_features.opt_alpha) {
 +                pipeline_descriptor->colorAttachments()->object(0)->setBlendingEnabled(true);
 +                pipeline_descriptor->colorAttachments()->object(0)->setSourceRGBBlendFactor(
@@ -5712,7 +5712,7 @@ index afc07db..699621e 100644
 +            prg->pipeline_state_no_color_variants[msaa_level] = no_color_state;
          }
      }
- 
+
 -    LoadShader((struct ShaderProgram*)prg);
 -
      vertexFunc->release();
@@ -5721,18 +5721,18 @@ index afc07db..699621e 100644
      pipeline_descriptor->release();
      autorelease_pool->release();
 +}
- 
+
 +struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shader_id0, uint64_t shader_id1) {
 +    struct ShaderProgramMetal* prg = &mShaderProgramPool[std::make_pair(shader_id0, shader_id1)];
 +    BuildShaderPipelines(prg, shader_id0, shader_id1);
 +    LoadShader((struct ShaderProgram*)prg);
      return (struct ShaderProgram*)prg;
  }
- 
+
 @@ -363,19 +679,19 @@ void GfxRenderingAPIMetal::UploadTexture(const uint8_t* rgba32_buf, uint32_t wid
- 
+
      MTL::Region region = MTL::Region::Make2D(0, 0, width, height);
- 
+
 -    MTL::Texture* texture = texture_data->texture;
 -    if (texture_data->texture == nullptr || texture_data->texture->width() != width ||
 -        texture_data->texture->height() != height) {
@@ -5746,20 +5746,20 @@ index afc07db..699621e 100644
 +        texture_data->texture->release();
      }
 +    MTL::Texture* texture = mDevice->newTexture(texture_descriptor);
- 
+
      NS::UInteger bytes_per_pixel = 4;
      NS::UInteger bytes_per_row = bytes_per_pixel * width;
      texture->replaceRegion(region, 0, rgba32_buf, bytes_per_row);
      texture_data->texture = texture;
 +    texture_data->width = width;
 +    texture_data->height = height;
- 
+
      autorelease_pool->release();
  }
 @@ -439,13 +755,20 @@ void GfxRenderingAPIMetal::SetScissor(int x, int y, int width, int height) {
      FramebufferMetal& fb = mFramebuffers[mCurrentFramebuffer];
      TextureDataMetal tex = mTextures[fb.mTextureId];
- 
+
 -    // clamp to viewport size as metal does not support larger values than viewport size
 -    fb.mScissorRect->x = std::max(0, std::min<int>(x, tex.width));
 -    fb.mScissorRect->y = std::max(0, std::min<int>(mRenderTargetHeight - y - height, tex.height));
@@ -5775,17 +5775,17 @@ index afc07db..699621e 100644
 +    fb.mScissorRect->y = sy0;
 +    fb.mScissorRect->width = sx1 - sx0;
 +    fb.mScissorRect->height = sy1 - sy0;
- 
+
 -    fb.mCommandEncoder->setScissorRect(*fb.mScissorRect);
 +    if (fb.mCommandEncoder != nullptr && fb.mScissorRect->width > 0 && fb.mScissorRect->height > 0) {
 +        fb.mCommandEncoder->setScissorRect(*fb.mScissorRect);
 +    }
  }
- 
+
  void GfxRenderingAPIMetal::SetUseAlpha(bool use_alpha) {
 @@ -453,26 +776,53 @@ void GfxRenderingAPIMetal::SetUseAlpha(bool use_alpha) {
  }
- 
+
  void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, size_t buf_vbo_num_tris) {
 +    if (buf_vbo_num_tris == 0 || mShaderProgram == nullptr) {
 +        return;
@@ -5793,10 +5793,10 @@ index afc07db..699621e 100644
 +
      NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
      bool textures_changed = false;
- 
+
      auto& current_framebuffer = mFramebuffers[mCurrentFramebuffer];
 +    const bool twoPassDecal = mCurrentZmodeDecal && mCurrentDepthTest && !g_xg2_decal_prim;
- 
+
 -    if (current_framebuffer.mLastDepthTest != mCurrentDepthTest ||
 -        current_framebuffer.mLastDepthMask != mCurrentDepthMask) {
 -        current_framebuffer.mLastDepthTest = mCurrentDepthTest;
@@ -5805,7 +5805,7 @@ index afc07db..699621e 100644
 +        ClearDepthStencilRect(current_framebuffer, 0, 0, 0, 0, true, false, 1.0f, true, 0);
 +        current_framebuffer.mDecalStencilRef = 1;
 +    }
- 
+
 -        MTL::DepthStencilDescriptor* depth_descriptor = MTL::DepthStencilDescriptor::alloc()->init();
 -        depth_descriptor->setDepthWriteEnabled(mCurrentDepthMask);
 -        depth_descriptor->setDepthCompareFunction(
@@ -5826,7 +5826,7 @@ index afc07db..699621e 100644
 +            SSDB = -2.0f;
 +            break;
 +    }
- 
+
 -        MTL::DepthStencilState* depth_stencil_state = mDevice->newDepthStencilState(depth_descriptor);
 -        current_framebuffer.mCommandEncoder->setDepthStencilState(depth_stencil_state);
 +    const int8_t decalPrim = g_xg2_decal_prim ? 1 : 0;
@@ -5838,7 +5838,7 @@ index afc07db..699621e 100644
 +        current_framebuffer.mLastDepthTest = mCurrentDepthTest;
 +        current_framebuffer.mLastDepthMask = mCurrentDepthMask;
 +        current_framebuffer.mLastDecalPrim = decalPrim;
- 
+
 -        depth_descriptor->release();
 +        int cmpIdx = 0;
 +        if (mCurrentDepthTest) {
@@ -5847,7 +5847,7 @@ index afc07db..699621e 100644
 +        current_framebuffer.mCommandEncoder->setDepthStencilState(
 +            mNormalDepthStencilStates[mCurrentDepthMask ? 1 : 0][cmpIdx]);
      }
- 
+
      if (current_framebuffer.mLastZmodeDecal != mCurrentZmodeDecal) {
 @@ -481,28 +831,23 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
          current_framebuffer.mCommandEncoder->setTriangleFillMode(MTL::TriangleFillModeFill);
@@ -5873,7 +5873,7 @@ index afc07db..699621e 100644
 -        current_framebuffer.mCommandEncoder->setDepthBias(0, mCurrentZmodeDecal ? SSDB : 0, 0);
 +        current_framebuffer.mCommandEncoder->setDepthBias(0.0f, mCurrentZmodeDecal ? SSDB : 0.0f, 0.0f);
      }
- 
+
 +    const size_t vbo_bytes = sizeof(float) * buf_vbo_len;
      MTL::Buffer* vertex_buffer = mVertexBufferPool[mCurrentVertexBufferPoolIndex];
 -    memcpy((char*)vertex_buffer->contents() + mCurrentVertexBufferOffset, buf_vbo, sizeof(float) * buf_vbo_len);
@@ -5889,20 +5889,20 @@ index afc07db..699621e 100644
 +        current_framebuffer.mHasBoundVertexShader = false;
 +    }
 +    memcpy((char*)vertex_buffer->contents() + mCurrentVertexBufferOffset, buf_vbo, vbo_bytes);
- 
+
      if (!current_framebuffer.mHasBoundVertexShader) {
          current_framebuffer.mCommandEncoder->setVertexBuffer(vertex_buffer, 0, 0);
 @@ -511,48 +856,76 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
- 
+
      current_framebuffer.mCommandEncoder->setVertexBufferOffset(mCurrentVertexBufferOffset, 0);
- 
+
 +    bool needDrawUniforms = !current_framebuffer.mHasBoundFragShader || mPrimDepthDirty;
      if (!current_framebuffer.mHasBoundFragShader) {
 -        current_framebuffer.mCommandEncoder->setFragmentBuffer(mFrameUniformBuffer, 0, 0);
 +        current_framebuffer.mCommandEncoder->setFragmentBytes(&mFrameUniforms, sizeof(FrameUniforms), 0);
          current_framebuffer.mHasBoundFragShader = true;
      }
- 
+
      for (int i = 0; i < SHADER_MAX_TEXTURES; i++) {
 -        if (mShaderProgram->usedTextures[i]) {
 +        if (mShaderProgram->usedTextures[i] && mCurrentTextureIds[i] < mTextures.size()) {
@@ -5922,7 +5922,7 @@ index afc07db..699621e 100644
 +                    mTextures[mCurrentTextureIds[i]].sampler, i);
              }
          }
- 
+
 -        if (mCurrentFilterMode == FILTER_THREE_POINT) {
 -            mDrawUniforms.textureFiltering[i] = mTextures[mCurrentTextureIds[i]].filtering;
 +        if (mCurrentFilterMode == FILTER_THREE_POINT && mCurrentTextureIds[i] < mTextures.size()) {
@@ -5930,14 +5930,14 @@ index afc07db..699621e 100644
              textures_changed = true;
          }
      }
- 
+
 -    if (textures_changed || mPrimDepthDirty) {
 +    if (textures_changed || needDrawUniforms) {
          mDrawUniforms.prim_depth = mCurrentPrimDepth;
          current_framebuffer.mCommandEncoder->setFragmentBytes(&mDrawUniforms, sizeof(DrawUniforms), 1);
          mPrimDepthDirty = false;
      }
- 
+
 -    if (current_framebuffer.mLastShaderProgram != mShaderProgram) {
 +    if (twoPassDecal) {
 +        const uint32_t sRef = current_framebuffer.mDecalStencilRef;
@@ -5972,23 +5972,23 @@ index afc07db..699621e 100644
 +                mShaderProgram->pipeline_state_variants[current_framebuffer.mMsaaLevel];
 +            current_framebuffer.mCommandEncoder->setRenderPipelineState(pipeline_state);
 +        }
- 
+
 -        MTL::RenderPipelineState* pipeline_state =
 -            mShaderProgram->pipeline_state_variants[current_framebuffer.mMsaaLevel];
 -        current_framebuffer.mCommandEncoder->setRenderPipelineState(pipeline_state);
 +        current_framebuffer.mCommandEncoder->drawPrimitives(MTL::PrimitiveTypeTriangle, (NS::UInteger)0,
 +                                                            (NS::UInteger)(buf_vbo_num_tris * 3));
      }
- 
+
 -    current_framebuffer.mCommandEncoder->drawPrimitives(MTL::PrimitiveTypeTriangle, 0.f, buf_vbo_num_tris * 3);
 -    mCurrentVertexBufferOffset += sizeof(float) * buf_vbo_len;
 +    mCurrentVertexBufferOffset = (mCurrentVertexBufferOffset + vbo_bytes + 15u) & ~size_t(15u);
- 
+
      autorelease_pool->release();
  }
 @@ -561,11 +934,31 @@ void GfxRenderingAPIMetal::OnResize() {
  }
- 
+
  void GfxRenderingAPIMetal::StartFrame() {
 +    RefreshPipelineConfiguration(!mScreenFramePrepared);
 +    if (!mScreenFramePrepared) {
@@ -6015,12 +6015,12 @@ index afc07db..699621e 100644
      }
 +    mFrameUniforms.pictureDepth = g_xg2_picture_depth;
 +    mFrameUniforms.pictureBlack = g_xg2_picture_black;
- 
+
      if (!mFrameUniformBuffer) {
          mFrameUniformBuffer = mDevice->newBuffer(sizeof(FrameUniforms), MTL::ResourceCPUCacheModeDefaultCache);
 @@ -580,60 +973,90 @@ void GfxRenderingAPIMetal::StartFrame() {
  }
- 
+
  void GfxRenderingAPIMetal::EndFrame() {
 -    std::set<int>::iterator it = mDrawnFramebuffers.begin();
 -    it++;
@@ -6029,18 +6029,18 @@ index afc07db..699621e 100644
 +        if (*it == 0) {
 +            it++;
 +        }
- 
+
 -    while (it != mDrawnFramebuffers.end()) {
 -        auto& framebuffer = mFramebuffers[*it];
 +        while (it != mDrawnFramebuffers.end()) {
 +            auto& framebuffer = mFramebuffers[*it];
- 
+
 -        if (!framebuffer.mHasEndedEncoding)
 -            framebuffer.mCommandEncoder->endEncoding();
 +            if (framebuffer.mCommandEncoder && !framebuffer.mHasEndedEncoding) {
 +                framebuffer.mCommandEncoder->endEncoding();
 +            }
- 
+
 -        framebuffer.mCommandBuffer->commit();
 -        it++;
 +            if (framebuffer.mCommandBuffer) {
@@ -6050,13 +6050,13 @@ index afc07db..699621e 100644
 +            it++;
 +        }
      }
- 
+
      auto& screen_framebuffer = mFramebuffers[0];
 -    if (!screen_framebuffer.mHasEndedEncoding)
 +    if (screen_framebuffer.mCommandEncoder && !screen_framebuffer.mHasEndedEncoding) {
          screen_framebuffer.mCommandEncoder->endEncoding();
 +    }
- 
+
      // Deferred screen FB readback: blit the rendered texture into a shared
      // MTLBuffer using a blit encoder (cheap DMA — no render pass boundary,
      // no TBDR tile flush/reload).  The CPU reads this buffer next frame in
@@ -6095,7 +6095,7 @@ index afc07db..699621e 100644
 +                    mScreenReadbackBuffer->release();
 +                mScreenReadbackBuffer = mDevice->newBuffer(bufSize, MTL::ResourceStorageModeShared);
 +            }
- 
+
 -        MTL::BlitCommandEncoder* blit = screen_framebuffer.mCommandBuffer->blitCommandEncoder();
 -        blit->copyFromTexture(screenTex, 0, 0, MTL::Origin(0, 0, 0), MTL::Size(w, h, 1), mScreenReadbackBuffer, 0,
 -                              bytesPerRow, bufSize);
@@ -6105,7 +6105,7 @@ index afc07db..699621e 100644
 +                blit->copyFromTexture(screenTex, 0, 0, MTL::Origin(0, 0, 0), MTL::Size(w, h, 1), mScreenReadbackBuffer,
 +                                      0, bytesPerRow, bufSize);
 +                blit->endEncoding();
- 
+
 +                mScreenReadbackBlitWidth = w;
 +                mScreenReadbackBlitHeight = h;
 +                mScreenReadbackBlitIssued = true;
@@ -6116,7 +6116,7 @@ index afc07db..699621e 100644
 +        // Retain the command buffer after commit() so ReadFramebufferToCPU can wait on it.
          mScreenReadbackRequested = false;
      }
- 
+
 -    screen_framebuffer.mCommandBuffer->presentDrawable(mCurrentDrawable);
 +    if (screen_framebuffer.mCommandBuffer) {
 +        if (mCurrentDrawable != nullptr) {
@@ -6128,7 +6128,7 @@ index afc07db..699621e 100644
 +
      mCurrentVertexBufferPoolIndex = (mCurrentVertexBufferPoolIndex + 1) % kMaxVertexBufferPoolSize;
 -    screen_framebuffer.mCommandBuffer->commit();
- 
+
 -    // Now that commit has been called, retain the command buffer for GPU sync
 -    // in ReadFramebufferToCPU next frame (waitUntilCompleted before reading).
 -    if (mScreenReadbackBuffer && !mScreenReadbackDataReady) {
@@ -6142,11 +6142,11 @@ index afc07db..699621e 100644
          // Release the retained command buffer to avoid leaking it, and reset
 @@ -645,6 +1068,8 @@ void GfxRenderingAPIMetal::EndFrame() {
      }
- 
+
      mDrawnFramebuffers.clear();
 +    mCurrentDrawable = nullptr;
 +    mScreenFramePrepared = false;
- 
+
      // Cleanup states
      for (int fb_id = 0; fb_id < (int)mFramebuffers.size(); fb_id++) {
 @@ -665,9 +1090,13 @@ void GfxRenderingAPIMetal::EndFrame() {
@@ -6155,18 +6155,18 @@ index afc07db..699621e 100644
          fb.mLastZmodeDecal = -1;
 +        fb.mLastDecalPrim = -1;
      }
- 
+
 -    mFrameAutoreleasePool->release();
 +    if (mFrameAutoreleasePool != nullptr) {
 +        mFrameAutoreleasePool->release();
 +        mFrameAutoreleasePool = nullptr;
 +    }
  }
- 
+
  void GfxRenderingAPIMetal::FinishRender() {
 @@ -694,17 +1123,49 @@ int GfxRenderingAPIMetal::CreateFramebuffer() {
  }
- 
+
  void GfxRenderingAPIMetal::SetupScreenFramebuffer(uint32_t width, uint32_t height) {
 -    mCurrentDrawable = nullptr;
 -    mCurrentDrawable = mLayer->nextDrawable();
@@ -6181,19 +6181,19 @@ index afc07db..699621e 100644
 +    const bool isHidden =
 +        sStartHidden ||
 +        (sdlWnd != nullptr && (SDL_GetWindowFlags(sdlWnd) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) != 0);
- 
+
 -    bool msaa_enabled = mConsoleVariable->GetInteger("gMSAAValue", 1) > 1;
 +    mCurrentDrawable = nullptr;
 +    if (!isHidden && mLayer != nullptr) {
 +        mCurrentDrawable = mLayer->nextDrawable();
 +    }
- 
+
      FramebufferMetal& fb = mFramebuffers[0];
      TextureDataMetal& tex = mTextures[fb.mTextureId];
 +    const MTL::PixelFormat targetColorFormat = xg2_metal_color_format(mSrgbMode);
- 
+
      NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
- 
+
 -    tex.texture = mCurrentDrawable->texture();
 +    if (mCurrentDrawable != nullptr) {
 +        tex.texture = mCurrentDrawable->texture();
@@ -6215,26 +6215,26 @@ index afc07db..699621e 100644
 +        tex.texture = mOffscreenDrawableTexture;
 +    }
 +    fb.mColorPixelFormat = (uint64_t)targetColorFormat;
- 
+
      MTL::RenderPassDescriptor* render_pass_descriptor = MTL::RenderPassDescriptor::renderPassDescriptor();
      render_pass_descriptor->colorAttachments()->object(0)->setTexture(tex.texture);
 @@ -714,16 +1175,13 @@ void GfxRenderingAPIMetal::SetupScreenFramebuffer(uint32_t width, uint32_t heigh
      tex.width = width;
      tex.height = height;
- 
+
 -    // recreate depth texture only if necessary (size changed)
 +    // recreate depth+stencil texture only if necessary (size changed)
      if (fb.mDepthTexture == nullptr || (fb.mDepthTexture->width() != width || fb.mDepthTexture->height() != height)) {
          if (fb.mDepthTexture != nullptr)
              fb.mDepthTexture->release();
- 
+
 -        // If possible, we eventually we want to disable this when msaa is enabled since we don't need this depth
 -        // texture However, problem is if the user switches to msaa during game, we need a way to then generate it
 -        // before drawing.
          MTL::TextureDescriptor* depth_tex_desc =
 -            MTL::TextureDescriptor::texture2DDescriptor(MTL::PixelFormatDepth32Float, width, height, true);
 +            MTL::TextureDescriptor::texture2DDescriptor(MTL::PixelFormatDepth32Float_Stencil8, width, height, false);
- 
+
          depth_tex_desc->setTextureType(MTL::TextureType2D);
          depth_tex_desc->setStorageMode(MTL::StorageModePrivate);
 @@ -738,7 +1196,12 @@ void GfxRenderingAPIMetal::SetupScreenFramebuffer(uint32_t width, uint32_t heigh
@@ -6248,7 +6248,7 @@ index afc07db..699621e 100644
 +    render_pass_descriptor->stencilAttachment()->setLoadAction(MTL::LoadActionLoad);
 +    render_pass_descriptor->stencilAttachment()->setStoreAction(MTL::StoreActionStore);
 +    render_pass_descriptor->stencilAttachment()->setClearStencil(0);
- 
+
      if (fb.mRenderPassDescriptor != nullptr)
          fb.mRenderPassDescriptor->release();
 @@ -757,13 +1220,21 @@ void GfxRenderingAPIMetal::UpdateFramebufferParameters(int fb_id, uint32_t width
@@ -6267,26 +6267,26 @@ index afc07db..699621e 100644
 +        if (mLayer != nullptr) {
 +            mLayer->setDrawableSize({ CGFloat(outW), CGFloat(outH) });
 +        }
- 
+
          return;
      }
- 
+
 +    RefreshPipelineConfiguration(!mScreenFramePrepared);
 +
      FramebufferMetal& fb = mFramebuffers[fb_id];
      TextureDataMetal& tex = mTextures[fb.mTextureId];
- 
+
 @@ -773,7 +1244,9 @@ void GfxRenderingAPIMetal::UpdateFramebufferParameters(int fb_id, uint32_t width
          --msaa_level;
      }
- 
+
 -    bool diff = tex.width != width || tex.height != height || fb.mMsaaLevel != msaa_level;
 +    const MTL::PixelFormat targetColorFormat = xg2_metal_color_format(mSrgbMode);
 +    bool diff = tex.width != width || tex.height != height || fb.mMsaaLevel != msaa_level ||
 +                fb.mColorPixelFormat != (uint64_t)targetColorFormat;
- 
+
      NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
- 
+
 @@ -784,13 +1257,14 @@ void GfxRenderingAPIMetal::UpdateFramebufferParameters(int fb_id, uint32_t width
          tex_descriptor->setHeight(height);
          tex_descriptor->setSampleCount(1);
@@ -6294,25 +6294,25 @@ index afc07db..699621e 100644
 -        tex_descriptor->setPixelFormat(mSrgbMode ? MTL::PixelFormatBGRA8Unorm_sRGB : MTL::PixelFormatBGRA8Unorm);
 +        tex_descriptor->setPixelFormat(targetColorFormat);
          tex_descriptor->setUsage((render_target ? MTL::TextureUsageRenderTarget : 0) | MTL::TextureUsageShaderRead);
- 
+
          if (tex.texture != nullptr)
              tex.texture->release();
- 
+
          tex.texture = mDevice->newTexture(tex_descriptor);
 +        fb.mColorPixelFormat = (uint64_t)targetColorFormat;
- 
+
          if (msaa_level > 1) {
              tex_descriptor->setTextureType(MTL::TextureType2DMultisample);
 @@ -807,7 +1281,6 @@ void GfxRenderingAPIMetal::UpdateFramebufferParameters(int fb_id, uint32_t width
              MTL::RenderPassDescriptor* render_pass_descriptor = MTL::RenderPassDescriptor::renderPassDescriptor();
- 
+
              bool fb_msaa_enabled = (msaa_level > 1);
 -            bool game_msaa_enabled = mConsoleVariable->GetInteger("gMSAAValue", 1) > 1;
- 
+
              if (fb_msaa_enabled) {
                  render_pass_descriptor->colorAttachments()->object(0)->setTexture(tex.msaaTexture);
 @@ -836,7 +1309,7 @@ void GfxRenderingAPIMetal::UpdateFramebufferParameters(int fb_id, uint32_t width
- 
+
      if (has_depth_buffer && (diff || !fb.mHasDepthBuffer || (fb.mDepthTexture != nullptr) != can_extract_depth)) {
          MTL::TextureDescriptor* depth_tex_desc =
 -            MTL::TextureDescriptor::texture2DDescriptor(MTL::PixelFormatDepth32Float, width, height, true);
@@ -6349,7 +6349,7 @@ index afc07db..699621e 100644
          fb.mRenderPassDescriptor->setDepthAttachment(nullptr);
 +        fb.mRenderPassDescriptor->setStencilAttachment(nullptr);
      }
- 
+
      fb.mRenderTarget = render_target;
 @@ -914,8 +1398,98 @@ void GfxRenderingAPIMetal::StartDrawToFramebuffer(int fb_id, float noise_scale)
      if (noise_scale != 0.0f) {
@@ -6402,7 +6402,7 @@ index afc07db..699621e 100644
 +    if (clearPso == nullptr) {
 +        return;
 +    }
- 
+
 -    memcpy(mFrameUniformBuffer->contents(), &mFrameUniforms, sizeof(FrameUniforms));
 +    MTL::Viewport fullVp = { 0.0, 0.0, (double)tex.width, (double)tex.height, 0.0, 1.0 };
 +    fb.mCommandEncoder->setViewport(fullVp);
@@ -6449,19 +6449,19 @@ index afc07db..699621e 100644
 +    fb.mLastZmodeDecal = -1;
 +    fb.mLastDecalPrim = -1;
  }
- 
+
  void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
 @@ -924,23 +1498,36 @@ void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
      }
- 
+
      auto& framebuffer = mFramebuffers[mCurrentFramebuffer];
 +    if (framebuffer.mCommandEncoder == nullptr) {
 +        return;
 +    }
- 
+
      // End the current render encoder
      framebuffer.mCommandEncoder->endEncoding();
- 
+
 -    // Track the original load action and set the next load actions to Load to leverage the blit results
 +    // Track the original load action and set the next load actions to Clear where requested
      MTL::RenderPassColorAttachmentDescriptor* srcColorAttachment =
@@ -6471,7 +6471,7 @@ index afc07db..699621e 100644
 +        srcColorAttachment->setClearColor(MTL::ClearColor::Make(0.0, 0.0, 0.0, 1.0));
          srcColorAttachment->setLoadAction(MTL::LoadActionClear);
      }
- 
+
      MTL::RenderPassDepthAttachmentDescriptor* srcDepthAttachment = framebuffer.mRenderPassDescriptor->depthAttachment();
 +    MTL::RenderPassStencilAttachmentDescriptor* srcStencilAttachment =
 +        framebuffer.mRenderPassDescriptor->stencilAttachment();
@@ -6487,7 +6487,7 @@ index afc07db..699621e 100644
 +        srcStencilAttachment->setLoadAction(MTL::LoadActionClear);
 +        framebuffer.mDecalStencilRef = 0;
      }
- 
+
      // Create a new render encoder back onto the framebuffer
 @@ -949,13 +1536,18 @@ void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
      std::string fbce_label = fmt::format("FrameBuffer {} Command Encoder After Clear", mCurrentFramebuffer);
@@ -6501,14 +6501,14 @@ index afc07db..699621e 100644
 +    if (framebuffer.mScissorRect->width > 0 && framebuffer.mScissorRect->height > 0) {
 +        framebuffer.mCommandEncoder->setScissorRect(*framebuffer.mScissorRect);
 +    }
- 
+
      // Now that the command encoder is started, we set the original load actions back for the next frame's use
      srcColorAttachment->setLoadAction(origLoadAction);
      if (depth && framebuffer.mHasDepthBuffer) {
          srcDepthAttachment->setLoadAction(origDepthLoadAction);
 +        srcStencilAttachment->setLoadAction(origStencilLoadAction);
      }
- 
+
      // Reset the framebuffer so the encoder is setup again when rendering triangles
 @@ -969,6 +1561,17 @@ void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
      framebuffer.mLastDepthTest = -1;
@@ -6526,11 +6526,11 @@ index afc07db..699621e 100644
 +    FramebufferMetal& fb = mFramebuffers[mCurrentFramebuffer];
 +    ClearDepthStencilRect(fb, x, y, w, h, false, true, 1.0f, false, 0);
  }
- 
+
  void GfxRenderingAPIMetal::ResolveMSAAColorBuffer(int fb_id_target, int fb_id_source) {
 @@ -976,8 +1579,13 @@ void GfxRenderingAPIMetal::ResolveMSAAColorBuffer(int fb_id_target, int fb_id_so
      MTL::Texture* source_texture = mTextures[source_texture_id].texture;
- 
+
      int target_texture_id = mFramebuffers[fb_id_target].mTextureId;
 -    MTL::Texture* target_texture =
 -        target_texture_id == 0 ? mCurrentDrawable->texture() : mTextures[target_texture_id].texture;
@@ -6541,19 +6541,19 @@ index afc07db..699621e 100644
 +    if (source_texture == nullptr || target_texture == nullptr) {
 +        return;
 +    }
- 
+
      // Workaround for detecting when transitioning to/from full screen mode.
      if (source_texture->width() != target_texture->width() || source_texture->height() != target_texture->height()) {
 @@ -1021,6 +1629,7 @@ void GfxRenderingAPIMetal::ResolveMSAAColorBuffer(int fb_id_target, int fb_id_so
- 
+
          std::string fbce_label = fmt::format("FrameBuffer {} Command Encoder After MSAA Resolve", fb_id_target);
          target_framebuffer.mCommandEncoder->setLabel(NS::String::string(fbce_label.c_str(), NS::UTF8StringEncoding));
 +        target_framebuffer.mCommandEncoder->setDepthClipMode(MTL::DepthClipModeClamp);
      }
  }
- 
+
 @@ -1147,10 +1756,15 @@ void GfxRenderingAPIMetal::CopyFramebuffer(int fb_dst_id, int fb_src_id, int src
- 
+
      MTL::RenderPassDepthAttachmentDescriptor* srcDepthAttachment =
          source_framebuffer.mRenderPassDescriptor->depthAttachment();
 +    MTL::RenderPassStencilAttachmentDescriptor* srcStencilAttachment =
@@ -6566,7 +6566,7 @@ index afc07db..699621e 100644
 +        origStencilLoadAction = srcStencilAttachment->loadAction();
 +        srcStencilAttachment->setLoadAction(MTL::LoadActionLoad);
      }
- 
+
      // Create a new render encoder back onto the framebuffer
 @@ -1160,13 +1774,18 @@ void GfxRenderingAPIMetal::CopyFramebuffer(int fb_dst_id, int fb_src_id, int src
      std::string fbce_label = fmt::format("FrameBuffer {} Command Encoder After Copy", fb_src_id);
@@ -6580,14 +6580,14 @@ index afc07db..699621e 100644
 +    if (source_framebuffer.mScissorRect->width > 0 && source_framebuffer.mScissorRect->height > 0) {
 +        source_framebuffer.mCommandEncoder->setScissorRect(*source_framebuffer.mScissorRect);
 +    }
- 
+
      // Now that the command encoder is started, we set the original load actions back for the next frame's use
      srcColorAttachment->setLoadAction(origLoadAction);
      if (source_framebuffer.mHasDepthBuffer) {
          srcDepthAttachment->setLoadAction(origDepthLoadAction);
 +        srcStencilAttachment->setLoadAction(origStencilLoadAction);
      }
- 
+
      // Reset the framebuffer so the encoder is setup again when rendering triangles
 @@ -1180,6 +1799,7 @@ void GfxRenderingAPIMetal::CopyFramebuffer(int fb_dst_id, int fb_src_id, int src
      source_framebuffer.mLastDepthTest = -1;
@@ -6595,12 +6595,12 @@ index afc07db..699621e 100644
      source_framebuffer.mLastZmodeDecal = -1;
 +    source_framebuffer.mLastDecalPrim = -1;
  }
- 
+
  void GfxRenderingAPIMetal::ReadFramebufferToCPU(int fb_id, uint32_t width, uint32_t height, uint16_t* rgba16_buf) {
 @@ -1190,24 +1810,40 @@ void GfxRenderingAPIMetal::ReadFramebufferToCPU(int fb_id, uint32_t width, uint3
      FramebufferMetal& framebuffer = mFramebuffers[fb_id];
      MTL::Texture* texture = mTextures[framebuffer.mTextureId].texture;
- 
+
 +    if (width == 0 || height == 0 || rgba16_buf == nullptr) {
 +        return;
 +    }
@@ -6619,7 +6619,7 @@ index afc07db..699621e 100644
              mScreenReadbackCmdBuf->release();
              mScreenReadbackCmdBuf = nullptr;
              mScreenReadbackDataReady = false;
- 
+
 -            uint8_t* bgra = (uint8_t*)mScreenReadbackBuffer->contents();
 -            uint32_t count = mScreenReadbackWidth * mScreenReadbackHeight;
 -            for (uint32_t i = 0; i < count; i++) {
@@ -6647,7 +6647,7 @@ index afc07db..699621e 100644
 +                }
              }
          }
- 
+
 @@ -1217,29 +1853,61 @@ void GfxRenderingAPIMetal::ReadFramebufferToCPU(int fb_id, uint32_t width, uint3
          mScreenReadbackHeight = height;
      } else {
@@ -6664,7 +6664,7 @@ index afc07db..699621e 100644
 +            memset(rgba16_buf, 0, sizeof(uint16_t) * (size_t)width * (size_t)height);
 +            return;
          }
- 
+
          if (!mConvertToRgb5a1PipelineState) {
              NS::Error* pso_error = nullptr;
              mConvertToRgb5a1PipelineState = mDevice->newComputePipelineState(mConvertToRgb5a1Function, &pso_error);
@@ -6673,7 +6673,7 @@ index afc07db..699621e 100644
 +            memset(rgba16_buf, 0, sizeof(uint16_t) * (size_t)width * (size_t)height);
 +            return;
 +        }
- 
+
 -        MTL::Buffer* output_buffer =
 -            mDevice->newBuffer(sizeof(uint16_t) * width * height, MTL::ResourceStorageModeShared);
 +        const size_t dstBytes = sizeof(uint16_t) * (size_t)width * (size_t)height;
@@ -6698,13 +6698,13 @@ index afc07db..699621e 100644
 +            uint32_t maxY;
 +        };
 +        const ReadbackUniformsHost readbackParams = { width, copyW, copyH };
- 
+
          MTL::ComputeCommandEncoder* compute_encoder = framebuffer.mCommandBuffer->computeCommandEncoder();
          compute_encoder->setComputePipelineState(mConvertToRgb5a1PipelineState);
          compute_encoder->setTexture(texture, 0);
          compute_encoder->setBuffer(output_buffer, 0, 0);
 +        compute_encoder->setBytes(&readbackParams, sizeof(readbackParams), 1);
- 
+
          MTL::Size tg = MTL::Size::Make(8, 8, 1);
 -        MTL::Size total = MTL::Size::Make(width, height, 1);
 +        MTL::Size total = MTL::Size::Make(copyW, copyH, 1);
@@ -6715,7 +6715,7 @@ index afc07db..699621e 100644
 +            compute_encoder->dispatchThreadgroups(MTL::Size::Make((copyW + 7) / 8, (copyH + 7) / 8, 1), tg);
          }
          compute_encoder->endEncoding();
- 
+
 @@ -1248,11 +1916,12 @@ void GfxRenderingAPIMetal::ReadFramebufferToCPU(int fb_id, uint32_t width, uint3
          if (framebuffer.mUseReadbackQueue) {
              framebuffer.mCommandBuffer->waitUntilCompleted();
@@ -6732,7 +6732,7 @@ index afc07db..699621e 100644
 +            memset(rgba16_buf, 0, dstBytes);
              framebuffer.mUseReadbackQueue = true;
          }
- 
+
 diff --git a/src/fast/backends/gfx_sdl.cpp b/src/fast/backends/gfx_sdl.cpp
 index c8bc6cd..78007d1 100644
 --- a/src/fast/backends/gfx_sdl.cpp
@@ -6740,7 +6740,7 @@ index c8bc6cd..78007d1 100644
 @@ -334,6 +334,16 @@ void GfxWindowBackendSDL::Init(const char* gameName, const char* gfxApiName, boo
      mWindowWidth = width;
      mWindowHeight = height;
- 
+
 +    const char* hiddenEnv = std::getenv("XG2_WINDOW_HIDDEN");
 +    const bool startHidden = hiddenEnv != nullptr && hiddenEnv[0] != '\0' && strcmp(hiddenEnv, "0") != 0;
 +    if (startHidden) {
@@ -6756,7 +6756,7 @@ index c8bc6cd..78007d1 100644
          return;
 @@ -384,9 +394,9 @@ void GfxWindowBackendSDL::Init(const char* gameName, const char* gfxApiName, boo
      int len = snprintf(title, sizeof(title), "%s (%s)", gameName, gfxApiName);
- 
+
  #ifdef __IOS__
 -    Uint32 flags = SDL_WINDOW_BORDERLESS;
 +    SDL_WindowFlags flags = SDL_WINDOW_BORDERLESS;
@@ -6764,7 +6764,7 @@ index c8bc6cd..78007d1 100644
 -    Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 +    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
  #endif
- 
+
      if (use_opengl) {
 @@ -394,6 +404,9 @@ void GfxWindowBackendSDL::Init(const char* gameName, const char* gfxApiName, boo
      } else {
@@ -6773,7 +6773,7 @@ index c8bc6cd..78007d1 100644
 +    if (startHidden) {
 +        flags = flags | SDL_WINDOW_HIDDEN;
 +    }
- 
+
      SDL_PropertiesID windowProperties = SDL_CreateProperties();
      SDL_SetStringProperty(windowProperties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, title);
 @@ -402,6 +415,10 @@ void GfxWindowBackendSDL::Init(const char* gameName, const char* gfxApiName, boo
@@ -6794,11 +6794,11 @@ index c8bc6cd..78007d1 100644
 +#if defined(__APPLE__) && !defined(__IOS__)
 +        setMacOSMetalLayerDisplaySync(SDL_GetRenderMetalLayer(mRenderer), mVsyncEnabled);
 +#endif
- 
+
          if (startFullScreen) {
              SetFullscreenImpl(true, false);
          }
- 
+
 -        SDL_GetCurrentRenderOutputSize(mRenderer, &mWindowWidth, &mWindowHeight);
 +        int outW = 0, outH = 0;
 +        if (SDL_GetCurrentRenderOutputSize(mRenderer, &outW, &outH) && outW > 0 && outH > 0) {
@@ -6807,10 +6807,10 @@ index c8bc6cd..78007d1 100644
 +        }
          window_impl.Metal = { mWnd, mRenderer };
      }
- 
+
 @@ -551,12 +575,26 @@ void GfxWindowBackendSDL::SetMouseCallbacks(bool (*onMouseButtonDown)(int btn),
  }
- 
+
  void GfxWindowBackendSDL::GetDimensions(uint32_t* width, uint32_t* height, int32_t* posX, int32_t* posY) {
 +    int w = 0, h = 0;
 +    if (mWnd != nullptr) {
@@ -6836,11 +6836,11 @@ index c8bc6cd..78007d1 100644
 +    *width = static_cast<uint32_t>(w);
 +    *height = static_cast<uint32_t>(h);
  }
- 
+
  void GfxWindowBackendSDL::SetDimensions(uint32_t width, uint32_t height, int32_t posX, int32_t posY) {
 @@ -754,16 +792,31 @@ void GfxWindowBackendSDL::SyncFramerateWithTime() const {
  }
- 
+
  void GfxWindowBackendSDL::SwapBuffersBegin() {
 -    bool nextVsyncEnabled = mConsoleVariable->GetInteger(CVAR_VSYNC_ENABLED, 1);
 +    static const bool sStartHidden = [] {
@@ -6848,7 +6848,7 @@ index c8bc6cd..78007d1 100644
 +        return e != nullptr && e[0] != '\0' && strcmp(e, "0") != 0;
 +    }();
 +    bool nextVsyncEnabled = !sStartHidden && (mConsoleVariable->GetInteger(CVAR_VSYNC_ENABLED, 1) != 0);
- 
+
      if (mVsyncEnabled != nextVsyncEnabled) {
          mVsyncEnabled = nextVsyncEnabled;
 -        SDL_GL_SetSwapInterval(mVsyncEnabled ? 1 : 0);
@@ -6863,7 +6863,7 @@ index c8bc6cd..78007d1 100644
 +#endif
 +        }
      }
- 
+
 -    SyncFramerateWithTime();
 -    SDL_GL_SwapWindow(mWnd);
 +    if (!sStartHidden) {
@@ -6873,7 +6873,7 @@ index c8bc6cd..78007d1 100644
 +        SDL_GL_SwapWindow(mWnd);
 +    }
  }
- 
+
  void GfxWindowBackendSDL::SwapBuffersEnd() {
 diff --git a/src/fast/shaders/metal/default.shader.metal b/src/fast/shaders/metal/default.shader.metal
 index bf87639..24b49e0 100644
@@ -6886,12 +6886,12 @@ index bf87639..24b49e0 100644
 +    float pictureDepth;
 +    float pictureBlack;
  };
- 
+
  struct DrawUniforms {
 @@ -137,7 +139,7 @@ float4 mod(float4 a, float4 b) {
  #define WRAP(x, low, high) mod((x)-(low), (high)-(low)) + (low)
  #define TEX_OFFSET(tex, texSmplr, texCoord, off, texSize) tex.sample(texSmplr, texCoord - off / texSize)
- 
+
 -float4 filter3point(thread const texture2d<float> tex, thread const sampler texSmplr, thread const float2& texCoord, thread const float2& texSize) {
 +float4 filter3point(texture2d<float> tex, sampler texSmplr, thread const float2& texCoord, thread const float2& texSize) {
      float2 offset = fract((texCoord * texSize) - float2(0.5));
@@ -6900,15 +6900,13 @@ index bf87639..24b49e0 100644
 @@ -146,7 +148,7 @@ float4 filter3point(thread const texture2d<float> tex, thread const sampler texS
      return c0 + abs(offset.x) * (c1 - c0) + abs(offset.y) * (c2 - c0);
  }
- 
+
 -float4 hookTexture2D(thread const texture2d<float> tex, thread const sampler texSmplr, thread const float2& uv, thread const float2& texSize, thread const int filtering) {
 +float4 hookTexture2D(texture2d<float> tex, sampler texSmplr, thread const float2& uv, thread const float2& texSize, int filtering) {
  @if(o_three_point_filtering)
      if(filtering == @{FILTER_THREE_POINT}) {
          return filter3point(tex, texSmplr, uv, texSize);
-@@ -217,9 +219,9 @@ fragment FragOut fragmentShader(
-     @end
-     
+@@ -219,7 +221,7 @@ fragment FragOut fragmentShader(
      @if(o_alpha)
 -        float4 texel;
 +        float4 texel = float4(0.0, 0.0, 0.0, 0.0);
@@ -6916,12 +6914,12 @@ index bf87639..24b49e0 100644
 -        float3 texel;
 +        float3 texel = float3(0.0, 0.0, 0.0);
      @end
- 
+
      @if(o_2cyc)
 @@ -286,6 +288,11 @@ fragment FragOut fragmentShader(
          texel.w *= round(saturate(random(float3(floor(coords), float(frameUniforms.frameCount))) + texel.w - 0.5));
      @end
- 
+
 +    if (frameUniforms.pictureDepth != 1.0f || frameUniforms.pictureBlack != 0.0f) {
 +        texel.rgb = pow(saturate((texel.rgb - frameUniforms.pictureBlack) / (1.0f - frameUniforms.pictureBlack)),
 +                        float3(frameUniforms.pictureDepth));
@@ -6939,12 +6937,12 @@ index 580b159..a2f3e2e 100644
  #include "ship/controller/controldevice/controller/mapping/mouse/WheelHandler.h"
  #include <imgui.h>
 +#include <SDL3/SDL.h>
- 
+
  namespace LUS {
  ControlDeck::ControlDeck(std::vector<CONTROLLERBUTTONS_T> additionalBitmasks,
 @@ -60,7 +61,13 @@ void ControlDeck::WriteToPad(void* pad) {
  }
- 
+
  void ControlDeck::WriteToOSContPad(OSContPad* pad) {
 +#ifdef __APPLE__
 +    if (SDL_IsMainThread()) {
@@ -6954,16 +6952,16 @@ index 580b159..a2f3e2e 100644
      SDL_PumpEvents();
 +#endif
      GetWheelHandler()->Update();
- 
+
      if (AllGameInputBlocked()) {
 diff --git a/src/libultraship/window/gui/GfxDebuggerWindow.cpp b/src/libultraship/window/gui/GfxDebuggerWindow.cpp
 index c708834..619806a 100644
 --- a/src/libultraship/window/gui/GfxDebuggerWindow.cpp
 +++ b/src/libultraship/window/gui/GfxDebuggerWindow.cpp
 @@ -17,6 +17,17 @@
- 
+
  using namespace Fast;
- 
+
 +#ifdef __aarch64__
 +extern "C" uintptr_t g_xg2_ptr_base;
 +static inline void* xg2_dbg_decode_w32(uint32_t w) {
@@ -6976,17 +6974,17 @@ index c708834..619806a 100644
 +#endif
 +
  namespace LUS {
- 
+
  GfxDebuggerWindow::GfxDebuggerWindow(const std::string& consoleVariable, const std::string& name,
 @@ -158,7 +169,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
- 
+
  #ifdef F3DEX_GBI_2
              case F3DEX2_G_NOOP: {
 -                const char* filename = (const char*)cmd->words.w1;
 +                const char* filename = (const char*)xg2_dbg_decode_w32(cmd->words.w1);
                  uint32_t p = C0(16, 8);
                  uint32_t l = C0(0, 16);
- 
+
 @@ -180,7 +191,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
  #else
              case F3DEX_G_DL: {
@@ -6998,16 +6996,16 @@ index c708834..619806a 100644
                      cmd++;
 @@ -240,7 +251,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_DL_OTR_FILEPATH: {
 -                char* fileName = (char*)cmd->words.w1;
 +                char* fileName = (char*)xg2_dbg_decode_w32(cmd->words.w1);
                  F3DGfx* subGfx = (F3DGfx*)ResourceGetDataByName((const char*)fileName);
- 
+
                  if (subGfx == nullptr) {
 @@ -260,10 +271,13 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_DL_INDEX: {
 -                uint8_t segNum = (uint8_t)(cmd->words.w1 >> 24);
 -                uint32_t index = (uint32_t)(cmd->words.w1 & 0x00FFFFFF);
@@ -7020,39 +7018,39 @@ index c708834..619806a 100644
 +                F3DGfx* subGFX = (segAddr == 0 && interp->mSegmentPointers[0] != 0)
 +                                     ? (F3DGfx*)interp->mSegmentPointers[0]
 +                                     : (F3DGfx*)interp->SegAddr(segAddr);
- 
+
                  if (C0(16, 1) == 0) {
                      nodeWithText(cmd0, fmt::format("G_DL_INDEX: 0x{:x} -> {}", segAddr, (void*)subGFX), subGFX);
 @@ -321,7 +335,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_SETTIMG_OTR_FILEPATH: {
 -                const char* fileName = (char*)cmd->words.w1;
 +                const char* fileName = (const char*)xg2_dbg_decode_w32(cmd->words.w1);
                  nodeWithText(cmd0, fmt::format("G_SETTIMG_OTR_FILEPATH: {}", fileName));
- 
+
                  cmd++;
 @@ -343,7 +357,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              };
- 
+
              case OTR_G_VTX_OTR_FILEPATH: {
 -                const char* fileName = (char*)cmd->words.w1;
 +                const char* fileName = (const char*)xg2_dbg_decode_w32(cmd->words.w1);
                  nodeWithText(cmd0, fmt::format("G_VTX_OTR_FILEPATH: {}", fileName));
- 
+
                  cmd += 2;
 @@ -365,7 +379,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_MTX_OTR_FILEPATH: {
 -                const char* fileName = (char*)cmd->words.w1;
 +                const char* fileName = (const char*)xg2_dbg_decode_w32(cmd->words.w1);
                  nodeWithText(cmd0, fmt::format("G_MTX_OTR_FILEPATH: {}", fileName));
- 
+
                  cmd++;
 @@ -407,7 +421,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_INVALTEXCACHE: {
 -                const char* texAddr = (const char*)cmd->words.w1;
 +                const char* texAddr = cmd->words.w1 ? (const char*)mInterpreter.lock()->SegAddr(cmd->words.w1) : nullptr;
@@ -7061,7 +7059,7 @@ index c708834..619806a 100644
                  } else {
 @@ -498,7 +512,7 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_PUSH_SHADER: {
 -                const char* shader = (const char*)cmd->words.w1;
 +                const char* shader = cmd->words.w1 ? (const char*)mInterpreter.lock()->SegAddr(cmd->words.w1) : nullptr;
@@ -7070,17 +7068,17 @@ index c708834..619806a 100644
                  break;
 @@ -526,11 +540,11 @@ void GfxDebuggerWindow::DrawDisasNode(const F3DGfx* cmd, std::vector<const F3DGf
              }
- 
+
              case OTR_G_REGBLENDEDTEX: {
 -                const char* timg = (const char*)cmd->words.w1;
 +                const char* timg = (const char*)xg2_dbg_decode_w32(cmd->words.w1);
                  cmd++;
- 
+
 -                uint8_t* mask = (uint8_t*)cmd->words.w0;
 -                uint8_t* replacementTex = (uint8_t*)cmd->words.w1;
 +                uint8_t* mask = (uint8_t*)xg2_dbg_decode_w32(cmd->words.w0);
 +                uint8_t* replacementTex = (uint8_t*)xg2_dbg_decode_w32(cmd->words.w1);
- 
+
                  if (mResourceManager->OtrSignatureCheck(timg)) {
                      timg += 7;
 diff --git a/src/ship/controller/physicaldevice/SDLAddRemoveDeviceEventHandler.cpp b/src/ship/controller/physicaldevice/SDLAddRemoveDeviceEventHandler.cpp
@@ -7089,7 +7087,7 @@ index fde3ab1..adfea3b 100644
 +++ b/src/ship/controller/physicaldevice/SDLAddRemoveDeviceEventHandler.cpp
 @@ -23,7 +23,13 @@ void SDLAddRemoveDeviceEventHandler::DrawElement() {
  }
- 
+
  void SDLAddRemoveDeviceEventHandler::UpdateElement() {
 +#ifdef __APPLE__
 +    if (SDL_IsMainThread()) {
@@ -7110,7 +7108,7 @@ index 7b383cf..8c16302 100644
  #import "ship/utils/macUtils.h"
  #import <Cocoa/Cocoa.h>
 +#import <QuartzCore/CAMetalLayer.h>
- 
+
  //Just a simple function to toggle the native macOS fullscreen.
  void toggleNativeMacOSFullscreen(SDL_Window *window) {
 @@ -22,4 +23,17 @@ bool isNativeMacOSFullscreenActive(SDL_Window *window) {
