@@ -44,6 +44,9 @@
 #include <filesystem>
 #include <memory>
 #include <thread>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 
 extern "C" void xg2_unimplemented(const char* name, unsigned int addr) {
     std::fprintf(stderr, "[xg2] unimplemented N64 library call: %s (0x%08X)\n", name, addr);
@@ -54,6 +57,26 @@ std::string Xg2LauncherDataDir();  // ... RECOMPLAUNCHER_DATA
 extern "C" void xg2_install_crash_handler(void);
 extern "C" void xg2_open_log(const char* logDir);
 extern "C" void xg2_log_system_info(void);
+
+#ifdef __APPLE__
+namespace {
+// The enclosing .app bundle root when running from `<Name>.app/Contents/MacOS/...`, or empty for the plain binary.
+std::filesystem::path MacBundleRoot() {
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::vector<char> buf(size + 1, '\0');
+    if (size == 0 || _NSGetExecutablePath(buf.data(), &size) != 0) return {};
+    std::error_code ec;
+    auto exe = std::filesystem::canonical(std::filesystem::u8path(buf.data()), ec);
+    if (ec) exe = std::filesystem::u8path(buf.data());
+    std::filesystem::path prev;
+    for (auto p = exe.parent_path(); !p.empty() && p != p.parent_path(); prev = p, p = p.parent_path()) {
+        if (prev.filename() == "Contents" && p.extension() == ".app") return p;
+    }
+    return {};
+}
+}  // namespace
+#endif
 
 // the freeze report (port/src/ultra.cpp): this thread's passes round the window loop, and this thread
 extern "C" volatile unsigned xg2_main_beats = 0;
@@ -194,6 +217,14 @@ extern "C" void xg2_audio_play(const void* buf, unsigned int len) {
 }
 
 int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+#ifdef __APPLE__
+    if (std::getenv("XG2_WINDOW_HIDDEN")) SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    std::error_code launchCwdEc;
+    const auto launchCwd = std::filesystem::current_path(launchCwdEc);
+    bool bundleMovedCwd = false;
+#endif
     // the game's host threads first (port/src/ultra.cpp StartHost): the game keeps stack addresses in 4-byte slots,
     // so its stacks must be below 4 GB (docs/PORT_64BIT.md), and for replay tests (port/src/testmode.cpp) at the
     // same addresses on every run
@@ -209,11 +240,27 @@ int main(int argc, char** argv) {
     // Settings, saves and logs live in the current folder (libultraship's app directory is "."). Started from
     // a shortcut or another program, that can be anywhere: use the exe's folder, unless the current one
     // already holds our settings (a development run folder). Started by RecompLauncher: its data folder
-    // (port/src/launcher.cpp), so everything the game writes goes there.
+    // (port/src/launcher.cpp), so everything the game writes goes there. Started from a macOS .app bundle:
+    // ~/Library/Application Support/SkylineDrop (as AppRun uses ~/.local/share/xg2 for the Linux AppImage).
     if (const std::string data = Xg2LauncherDataDir(); !data.empty()) {
         std::error_code ec;
         std::filesystem::create_directories(std::filesystem::u8path(data), ec);
         std::filesystem::current_path(std::filesystem::u8path(data), ec);
+#ifdef __APPLE__
+    } else if (const auto bundle = MacBundleRoot(); !bundle.empty()) {
+        if (!std::getenv("XG2_REPLAY") && !std::getenv("XG2_RECORD")) {
+            char* pref = SDL_GetPrefPath(nullptr, XG2_NAME);
+            std::error_code ec;
+            const auto dir = pref ? std::filesystem::u8path(pref) : std::filesystem::path();
+            if (pref) SDL_free(pref);
+            if (dir.empty() || (std::filesystem::create_directories(dir, ec), ec) ||
+                (std::filesystem::current_path(dir, ec), ec)) {
+                std::fprintf(stderr, "[xg2] cannot open data folder for %s\n", bundle.string().c_str());
+                return 1;
+            }
+            bundleMovedCwd = true;
+        }
+#endif
     } else if (!std::filesystem::exists("xg2.cfg.json")) {
         if (const char* base = SDL_GetBasePath()) {  // the exe's folder, UTF-8 (SDL owns the string)
             std::error_code ec;
@@ -346,7 +393,16 @@ int main(int argc, char** argv) {
     if (!romError.empty()) {
         // a ROM given on the command line (RecompLauncher passes the player's, already checked) is used without
         // asking; if it can't be used, the picker below opens and says why
-        const std::string given = Xg2CommandLineRom();
+        std::string given = Xg2CommandLineRom();
+#ifdef __APPLE__
+        if (bundleMovedCwd && !given.empty() && !launchCwdEc) {
+            const auto p = std::filesystem::u8path(given);
+            if (p.is_relative()) {
+                const auto u8 = (launchCwd / p).lexically_normal().u8string();
+                given.assign(reinterpret_cast<const char*>(u8.data()), u8.size());
+            }
+        }
+#endif
         if (!given.empty()) {
             std::fprintf(stderr, "[xg2] %s\n", romError.c_str());
             romError = Xg2InstallRom(given);
